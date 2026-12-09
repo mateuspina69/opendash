@@ -59,9 +59,9 @@ The Linux build renders through Vulkan (dynamic rendering, synchronization2). It
 `python tools/fetch_sdks.py --only fidelityfx-vk` has fetched the SDK and `glslangValidator` is installed; the
 depth buffer is D32 with the scene's depth written at D24 precision, so coplanar faces tie as on Direct3D 12.
 
-On its first start, if the game is not installed in `C:/Program Files (x86)/Capcom/Dash2` (on Linux, the same path in
-`~/.wine`), OpenDash asks for the game's folder (the one with `dash2.exe`, `dat/` and `snd/`) and remembers it as
-`dat_dir=` / `exe=` in `opendash.ini` next to the executable. The environment variables `OPENDASH_DAT_DIR` / `OPENDASH_EXE` override
+On its first start OpenDash opens its setup screen: choose the game data (the installed PC version, or the USA PS1
+disc image) with the system's file dialog, and the settings; they are saved in `opendash.ini` next to the executable.
+`--setup` opens the screen again. The environment variables `OPENDASH_DAT_DIR` / `OPENDASH_EXE` override
 it. Every setting of `opendash.ini` is described in [docs/configuration.md](docs/configuration.md). The tests take `OPENDASH_DAT_DIR`, `OPENDASH_EXE` and `OPENDASH_GAME_DIR` from the CMake cache.
 
 ## PS1 disc

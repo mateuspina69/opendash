@@ -232,20 +232,11 @@ const od::lang::LangPack* PlayerView::labelPack() {
     return labels.get();
 }
 
-bool PlayerView::restoredAvailable() const {
-    const auto dir = voicePack ? voicePack->folder() : std::filesystem::path();
-    std::error_code ec;
-    return !dir.empty() && std::filesystem::is_directory(dir / "snd_restored", ec);
-}
-
 void PlayerView::applyVoiceDirs() {
     if (!mixer) return;
     const auto dir = voicePack ? voicePack->folder() : std::filesystem::path();
     std::vector<std::filesystem::path> dirs;
-    if (!dir.empty()) {
-        if (restoredVoices && restoredAvailable()) dirs.push_back(dir / "snd_restored");
-        dirs.push_back(dir / "snd");
-    }
+    if (!dir.empty()) dirs.push_back(dir / "snd");
     mixer->setVoiceDirs(std::move(dirs));
     if (voicePack && dir.empty()) // the disc's voices (engine/lang_pack): the clips of its XA files
         mixer->setVoiceSource([p = voicePack](const std::string& f, uint32_t t) { return p->voiceTrack(f, t); });

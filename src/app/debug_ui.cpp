@@ -50,6 +50,23 @@ void App::drawDebugMenu() {
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Jogo")) {
+            if (ImGui::Button("Setup...")) { // the setup screen (app/setup_screen): OpenDash again with --setup
+                const char* base = SDL_GetBasePath();
+#ifdef _WIN32
+                const std::string exe = std::string(base ? base : "") + "opendash.exe";
+#else
+                const std::string exe = std::string(base ? base : "") + "opendash";
+#endif
+                const char* args[] = {exe.c_str(), "--setup", nullptr};
+                if (SDL_Process* p = SDL_CreateProcess(args, false)) {
+                    SDL_DestroyProcess(p); // (only SDL's handle: the new OpenDash runs on)
+                    running = false;
+                } else {
+                    SDL_Log("setup: %s did not start (%s)", exe.c_str(), SDL_GetError());
+                }
+            }
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Fecha o jogo e abre a tela de setup: os dados do jogo (PC ou disco) e o opendash.ini.");
             if (playerView.ok) { // new game / load / save (game/game_init, game/save_image)
                 ImGui::SeparatorText("Jogo");
                 // dev cheat: the owned flags (0xa73cc0) the menus list. Equipment lists FUN_005ec180(kind):
@@ -537,9 +554,6 @@ void App::drawDebugMenu() {
                         ImGui::EndCombo();
                     }
                 }
-                if (playerView.restoredAvailable() &&
-                    ImGui::Checkbox("vozes restauradas (IA)", &playerView.restoredVoices))
-                    playerView.applyVoiceDirs();
             }
             ImGui::EndTabItem();
         }

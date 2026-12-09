@@ -33,7 +33,7 @@ public:
     virtual bool has(const std::string& name) const = 0;
     // the file's bytes; throws std::runtime_error when the pack has none
     virtual std::vector<uint8_t> file(const std::string& name) const = 0;
-    // the folder of the pack's streamed / per-file data (snd/, snd_restored/, art/, sfx/); "" for a source without one
+    // the folder of the pack's streamed / per-file data (snd/, art/, sfx/); "" for a source without one
     virtual std::filesystem::path folder() const = 0;
     // voice track `track` of the PC voice file `file` ("xa02_37.dat") as an ODXA track (engine/lang parseXaTrack),
     // for a source without a folder (the disc: the clips of XA/ST02_37.XA); empty when there is none. Thread safe.

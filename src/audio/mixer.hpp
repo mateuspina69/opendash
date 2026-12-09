@@ -88,9 +88,9 @@ public:
     double streamSeconds(uint32_t s) override;
     std::vector<uint8_t> readVoiceTrack(const std::string& file, uint32_t track) override;
     // language pack voice dirs, searched in order before the game's snd/ (same file names; ODXA or MP3 tracks):
-    // e.g. <pack>/snd_restored (AI-restored voices), <pack>/snd. Empty = the game's snd/ only
+    // e.g. <pack>/snd. Empty = the game's snd/ only
     void setVoiceDirs(std::vector<std::filesystem::path> dirs);
-    // A pack without a folder (the PS1 disc). afterDirs keeps optional translated/restored voices first.
+    // A pack without a folder (the PS1 disc). afterDirs keeps optional translated voices first.
     using VoiceSource = std::function<std::vector<uint8_t>(const std::string& file, uint32_t track)>;
     void setVoiceSource(VoiceSource source, bool afterDirs = false);
 

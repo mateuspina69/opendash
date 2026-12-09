@@ -2,6 +2,7 @@
 
 #include <cstdlib>
 #include <fstream>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -62,66 +63,77 @@ void setConfigDir(const std::filesystem::path& dir) {
 
 const std::filesystem::path& configPath() { return g_iniPath; }
 
-Config loadConfig() {
-    Config cfg;
-    bool languageSpecified = false;
-    cfg.datDir = defaultDatDir();
-    cfg.langDir = kDefaultLangDir;
+std::map<std::string, std::string> readConfigValues() {
+    std::map<std::string, std::string> values;
     if (std::ifstream ini(g_iniPath); ini) {
         for (std::string line; std::getline(ini, line);) {
             const auto eq = line.find('=');
             if (eq == std::string::npos) continue;
-            const std::string key = trim(line.substr(0, eq));
-            if (key == "dat_dir") cfg.datDir = pathValue(line.substr(eq + 1));
-            if (key == "exe") cfg.exePath = pathValue(line.substr(eq + 1));
-            if (key == "aa") cfg.aa = trim(line.substr(eq + 1));
-            if (key == "aa_quality") cfg.aaQuality = trim(line.substr(eq + 1));
-            if (key == "lang_dir") cfg.langDir = pathValue(line.substr(eq + 1));
-            if (key == "lang") { cfg.lang = trim(line.substr(eq + 1)); languageSpecified = true; }
-            if (key == "voice_lang") cfg.voiceLang = trim(line.substr(eq + 1));
-            if (key == "disc") cfg.disc = pathValue(line.substr(eq + 1));
-            if (key == "data") cfg.data = trim(line.substr(eq + 1));
-            if (key == "texture_pack") cfg.texturePack = pathValue(line.substr(eq + 1));
-            if (key == "texture_dump") cfg.textureDump = pathValue(line.substr(eq + 1));
-            if (key == "coop_gate") cfg.coopGate = trim(line.substr(eq + 1));
-            if (key == "restored_voices") cfg.restoredVoices = trim(line.substr(eq + 1)) != "0";
-            if (key == "extended_music") cfg.extendedMusic = trim(line.substr(eq + 1)) != "0";
-            if (key == "credits_music") cfg.creditsMusicUs = trim(line.substr(eq + 1)) == "us";
-            if (key == "button_style") {
-                const std::string v = trim(line.substr(eq + 1));
-                cfg.buttonStyle = v == "xbox" || v == "1" ? 1 : v == "steamdeck" || v == "2" ? 2 : v == "switch" || v == "3" ? 3 : 0;
-            }
-            if (key == "text_size") {
-                const std::string v = trim(line.substr(eq + 1));
-                cfg.textSize = v == "grande" || v == "large" || v == "0" ? 0 : v == "pequeno" || v == "small" || v == "2" ? 2 : 1;
-            }
-            if (key == "subtitles") cfg.subtitles = trim(line.substr(eq + 1)) != "0";
-            if (key == "subtitles_direct") cfg.subtitlesDirect = trim(line.substr(eq + 1)) != "0";
-            if (key == "story_save") cfg.storySave = trim(line.substr(eq + 1));
-            if (key == "display") cfg.display = trim(line.substr(eq + 1));
-            if (key == "window") cfg.window = trim(line.substr(eq + 1));
-            if (key == "fullscreen_mode") cfg.fullscreenMode = trim(line.substr(eq + 1));
-            if (key == "vsync") cfg.vsync = trim(line.substr(eq + 1)) != "0";
-            if (key == "ray_tracing") cfg.rayTracing = trim(line.substr(eq + 1)) != "0";
-            if (key == "haptics") cfg.haptics = std::strtof(trim(line.substr(eq + 1)).c_str(), nullptr);
-            if (key == "fog") cfg.fog = trim(line.substr(eq + 1));
-            if (key == "fog_source") cfg.fogSource = trim(line.substr(eq + 1));
-            if (key == "water") cfg.water = trim(line.substr(eq + 1));
-            if (key == "weather") cfg.weather = trim(line.substr(eq + 1));
-            if (key == "quick_door_exits") cfg.quickDoorExits = trim(line.substr(eq + 1)) == "1";
-            if (key == "dissolve") cfg.dissolve = trim(line.substr(eq + 1)) != "0";
-            if (key == "particle_lights") cfg.particleLights = trim(line.substr(eq + 1)) == "1";
-            if (key == "clearance") cfg.clearance = trim(line.substr(eq + 1)) != "0";
-            if (key == "fog_distance") cfg.fogDistance = std::strtof(trim(line.substr(eq + 1)).c_str(), nullptr);
-            if (key == "keys") cfg.keys = trim(line.substr(eq + 1));
-            if (key == "pad") cfg.pad = trim(line.substr(eq + 1));
-            if (key == "mouse") cfg.mouse = trim(line.substr(eq + 1));
-            if (key == "net") cfg.net = trim(line.substr(eq + 1));
-            if (key == "net_port") cfg.netPort = std::atoi(trim(line.substr(eq + 1)).c_str());
-            if (key == "net_join") cfg.netJoin = trim(line.substr(eq + 1));
-            if (key == "net_name") cfg.netName = trim(line.substr(eq + 1));
-            if (key == "net_key") cfg.netKey = trim(line.substr(eq + 1));
+            values[trim(line.substr(0, eq))] = trim(line.substr(eq + 1)); // a later line wins
         }
+    }
+    return values;
+}
+
+std::string unquoted(const std::string& value) {
+    const auto p = pathValue(value).u8string();
+    return std::string(p.begin(), p.end());
+}
+
+Config configFromValues(const std::map<std::string, std::string>& values) {
+    Config cfg;
+    bool languageSpecified = false;
+    cfg.datDir = defaultDatDir();
+    cfg.langDir = kDefaultLangDir;
+    for (const auto& [key, value] : values) {
+        if (key == "dat_dir") cfg.datDir = pathValue(value);
+        if (key == "exe") cfg.exePath = pathValue(value);
+        if (key == "aa") cfg.aa = trim(value);
+        if (key == "aa_quality") cfg.aaQuality = trim(value);
+        if (key == "lang_dir") cfg.langDir = pathValue(value);
+        if (key == "lang") { cfg.lang = trim(value); languageSpecified = true; }
+        if (key == "voice_lang") cfg.voiceLang = trim(value);
+        if (key == "disc") cfg.disc = pathValue(value);
+        if (key == "data") cfg.data = trim(value);
+        if (key == "texture_pack") cfg.texturePack = pathValue(value);
+        if (key == "texture_dump") cfg.textureDump = pathValue(value);
+        if (key == "coop_gate") cfg.coopGate = trim(value);
+        if (key == "extended_music") cfg.extendedMusic = trim(value) != "0";
+        if (key == "credits_music") cfg.creditsMusicUs = trim(value) == "us";
+        if (key == "button_style") {
+            const std::string v = trim(value);
+            cfg.buttonStyle = v == "xbox" || v == "1" ? 1 : v == "steamdeck" || v == "2" ? 2 : v == "switch" || v == "3" ? 3 : 0;
+        }
+        if (key == "text_size") {
+            const std::string v = trim(value);
+            cfg.textSize = v == "grande" || v == "large" || v == "0" ? 0 : v == "pequeno" || v == "small" || v == "2" ? 2 : 1;
+        }
+        if (key == "subtitles") cfg.subtitles = trim(value) != "0";
+        if (key == "subtitles_direct") cfg.subtitlesDirect = trim(value) != "0";
+        if (key == "story_save") cfg.storySave = trim(value);
+        if (key == "display") cfg.display = trim(value);
+        if (key == "window") cfg.window = trim(value);
+        if (key == "fullscreen_mode") cfg.fullscreenMode = trim(value);
+        if (key == "vsync") cfg.vsync = trim(value) != "0";
+        if (key == "ray_tracing") cfg.rayTracing = trim(value) != "0";
+        if (key == "haptics") cfg.haptics = std::strtof(trim(value).c_str(), nullptr);
+        if (key == "fog") cfg.fog = trim(value);
+        if (key == "fog_source") cfg.fogSource = trim(value);
+        if (key == "water") cfg.water = trim(value);
+        if (key == "weather") cfg.weather = trim(value);
+        if (key == "quick_door_exits") cfg.quickDoorExits = trim(value) == "1";
+        if (key == "dissolve") cfg.dissolve = trim(value) != "0";
+        if (key == "particle_lights") cfg.particleLights = trim(value) == "1";
+        if (key == "clearance") cfg.clearance = trim(value) != "0";
+        if (key == "fog_distance") cfg.fogDistance = std::strtof(trim(value).c_str(), nullptr);
+        if (key == "keys") cfg.keys = trim(value);
+        if (key == "pad") cfg.pad = trim(value);
+        if (key == "mouse") cfg.mouse = trim(value);
+        if (key == "net") cfg.net = trim(value);
+        if (key == "net_port") cfg.netPort = std::atoi(trim(value).c_str());
+        if (key == "net_join") cfg.netJoin = trim(value);
+        if (key == "net_name") cfg.netName = trim(value);
+        if (key == "net_key") cfg.netKey = trim(value);
     }
     if (const std::string v = envValue("OPENDASH_DAT_DIR"); !v.empty()) cfg.datDir = pathValue(v);
     if (const std::string v = envValue("OPENDASH_EXE"); !v.empty()) cfg.exePath = pathValue(v);
@@ -133,6 +145,8 @@ Config loadConfig() {
     if (cfg.data == "disc" && !languageSpecified) cfg.lang = "en";
     return cfg;
 }
+
+Config loadConfig() { return configFromValues(readConfigValues()); }
 
 void saveConfigValue(const std::string& key, const std::string& value) {
     std::vector<std::string> lines;
@@ -148,6 +162,24 @@ void saveConfigValue(const std::string& key, const std::string& value) {
         }
     }
     if (!found) lines.push_back(key + "=" + value);
+    std::ofstream out(g_iniPath, std::ios::trunc);
+    for (const auto& l : lines) out << l << '\n';
+}
+
+void eraseConfigValue(const std::string& key) {
+    std::vector<std::string> lines;
+    bool found = false;
+    if (std::ifstream ini(g_iniPath); ini) {
+        for (std::string line; std::getline(ini, line);) {
+            const auto eq = line.find('=');
+            if (eq != std::string::npos && trim(line.substr(0, eq)) == key) {
+                found = true;
+                continue;
+            }
+            lines.push_back(line);
+        }
+    }
+    if (!found) return;
     std::ofstream out(g_iniPath, std::ios::trunc);
     for (const auto& l : lines) out << l << '\n';
 }

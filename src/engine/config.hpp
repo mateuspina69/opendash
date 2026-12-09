@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <map>
 #include <string>
 
 namespace od {
@@ -17,7 +18,6 @@ struct Config {
     std::string data = "pc";       // data= pc|disc / OPENDASH_DATA: the game's files and tables from the PC install or
                                    // the disc image (engine/ps1_data_source)
     std::string coopGate = "wait"; // coop_gate= wait|teleport: how a session's players come to a story gate
-    bool restoredVoices = true;    // restored_voices= 0|1: the pack's AI-restored voices (snd_restored) when present
     bool extendedMusic = true;     // extended_music= 0|1: dat_dir's music; 0 = the originals' (app/music_choice)
     bool creditsMusicUs = false;   // credits_music= jp|us: the staff roll's song (default the Japanese PC one)
     int buttonStyle = 0;           // button_style= playstation|xbox|steamdeck|switch: the gamepad prompts' style (OpenDash, Herbert)
@@ -80,11 +80,20 @@ const std::filesystem::path& configPath();
 // then the default install path. exePath: OPENDASH_EXE, `exe=`, default next to dat/. No game data ships with OpenDash.
 Config loadConfig();
 
+// opendash.ini's key=value lines as written (values trimmed, quotes kept; a later line of a key wins)
+std::map<std::string, std::string> readConfigValues();
+// a value of readConfigValues without its quotes (as a path= key reads it)
+std::string unquoted(const std::string& value);
+// the settings of `values` (readConfigValues' form), the environment variables over them, as loadConfig reads them
+Config configFromValues(const std::map<std::string, std::string>& values);
+
 // The environment variable `name`, empty when unset
 std::string envValue(const char* name);
 
 // Sets `key=value` in opendash.ini (replaces the key's line or appends it; other lines kept). Settings the player
 // changes in the app (lang=) persist this way.
 void saveConfigValue(const std::string& key, const std::string& value);
+// removes key's lines from opendash.ini (the key back to its default)
+void eraseConfigValue(const std::string& key);
 
 } // namespace od

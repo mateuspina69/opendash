@@ -332,7 +332,10 @@ private:
 int runClient(const WorldArgs& w) {
     od::Config cfg = od::loadConfig();
     od::port::setQuickDoorExits(cfg.quickDoorExits); // (a world arms its players' exits: the host's choice)
-    if (!ensureGameFiles(cfg, false)) return 1;
+    if (!gameFilesFound(cfg)) {
+        SDL_Log("world: the game files opendash.ini names are missing");
+        return 1;
+    }
     auto view = std::make_unique<PlayerView>();
     const std::unique_ptr<od::DataSource> data = openData(cfg, *view);
     od::bindDataSource(data.get());
@@ -422,7 +425,10 @@ int run(const WorldArgs& given) {
     WorldArgs w = given;
     od::Config cfg = od::loadConfig();
     od::port::setQuickDoorExits(cfg.quickDoorExits); // (a world arms its players' exits: the host's choice)
-    if (!ensureGameFiles(cfg, false)) return 1;
+    if (!gameFilesFound(cfg)) {
+        SDL_Log("world: the game files opendash.ini names are missing");
+        return 1;
+    }
     auto view = std::make_unique<PlayerView>();
     const std::unique_ptr<od::DataSource> data = openData(cfg, *view);
     od::bindDataSource(data.get());
@@ -433,7 +439,6 @@ int run(const WorldArgs& given) {
     view->init(cfg);
     view->audioInit(cfg, false);
     view->langDir = cfg.langDir;
-    view->restoredVoices = cfg.restoredVoices;
     view->setLanguage(od::lang::parseLanguage(cfg.lang));
     view->setVoiceLanguage(od::lang::parseLanguage(cfg.voiceLang.empty() ? cfg.lang : cfg.voiceLang));
     // a process started ahead of its room: what came with the room (its joins, its players' first messages) is played once

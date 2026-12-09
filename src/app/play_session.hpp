@@ -108,15 +108,11 @@ struct PlayerView {
     std::string bankRoomName;
     // message bank -> 0x73c000 (the game memcpys the room DAT's type-6 segment there at stage load)
     void loadMessageBank();
-    // AI-restored voices of the pack: searched before the pack's own snd/, which keeps every clip they leave
-    // out
-    bool restoredVoices = true;
-    bool restoredAvailable() const;
     void applyVoiceDirs();
     // the text's language (message banks, fonts, menus, art)
     void setLanguage(od::lang::Language l);
     // the voices' language, apart from the text's (OpenDash: e.g. Japanese voices with Portuguese text): the voice
-    // clips (snd/, snd_restored/, the disc's XA), the voice barks (sfx/) and the subtitles (legendas.tsv) of its pack
+    // clips (snd/, the disc's XA), the voice barks (sfx/) and the subtitles (legendas.tsv) of its pack
     od::lang::Language voiceLanguage = od::lang::Language::Japanese;
     std::shared_ptr<const od::lang::LangPack> voicePack; // nullptr: the PC's own voices (Japanese)
     void setVoiceLanguage(od::lang::Language l);

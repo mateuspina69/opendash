@@ -73,22 +73,21 @@ int main(int argc, char** argv) {
 
     // A disc configured only for language packs must not bypass the PC requirements.
     CHECK(!od::app::gameFilesFound(cfg));
-    CHECK(!od::app::ensureGameFiles(cfg, false));
+    CHECK(od::app::pcFilesProblem(cfg.datDir, cfg.exePath) == "no dat/INIT.DAT");
     cfg.data = "disc";
     CHECK(od::app::gameFilesFound(cfg));
-    CHECK(od::app::ensureGameFiles(cfg, false));
+    CHECK(od::app::discFilesProblem(cfg.disc).empty());
     CHECK(cfg.datDir == root / "dat" && cfg.exePath == root / "dash2.exe");
 
     cfg.disc.clear();
     CHECK(!od::app::gameFilesFound(cfg));
-    CHECK(!od::app::ensureGameFiles(cfg, false));
     cfg.disc = root / "missing.cue";
     CHECK(!od::app::gameFilesFound(cfg));
     // An existing cue with missing tracks is not a usable installation.
     cfg.disc = root / "broken.cue";
     std::ofstream(cfg.disc) << "FILE \"missing.bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n";
     CHECK(!od::app::gameFilesFound(cfg));
-    CHECK(!od::app::ensureGameFiles(cfg, false));
+    CHECK(!od::app::discFilesProblem(cfg.disc).empty());
 
     cfg.disc = makeDisc(root);
     CHECK(!od::app::gameFilesFound(cfg)); // directory entry exists, executable header is corrupt
@@ -133,7 +132,7 @@ int main(int argc, char** argv) {
     CHECK(changedExe.exe != changedData.exe && changedExe.all != changedData.all);
     fs::resize_file(synthetic, 25 * 2352); // directories and boot are intact, INIT's sector is missing
     CHECK(!od::app::gameFilesFound(cfg));
-    CHECK(!od::app::ensureGameFiles(cfg, false));
+    CHECK(!od::app::discFilesProblem(cfg.disc).empty());
 
     cfg.data = "pc";
     std::ofstream(cfg.datDir / "INIT.DAT").put('\0');
@@ -141,7 +140,7 @@ int main(int argc, char** argv) {
     CHECK(!od::app::gameFilesFound(cfg)); // voices are required on PC
     fs::create_directories(root / "snd");
     CHECK(od::app::gameFilesFound(cfg));
-    CHECK(od::app::ensureGameFiles(cfg, false));
+    CHECK(od::app::pcFilesProblem(cfg.datDir, cfg.exePath).empty());
     od::Config picked;
     CHECK(od::app::gameFilesAt(root, picked));
     CHECK(picked.datDir == cfg.datDir && picked.exePath == cfg.exePath);

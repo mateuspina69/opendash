@@ -193,6 +193,7 @@ struct App {
     bool scripted = false;
     // --visible: a scripted run shows its window (to watch a test play); --window-pos X Y: where it stands
     bool visibleArg = false;
+    bool setupArg = false; // --setup: the setup screen (app/setup_screen) before the game, its files found or not
     std::optional<std::pair<int, int>> windowPosArg;
     // the safety net: a scripted run that has not ended after this many frames quits anyway
     uint64_t scriptedFrameLimit = 0;

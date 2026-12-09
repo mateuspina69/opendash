@@ -19,6 +19,7 @@
 
 #include "app/game_files.hpp"
 #include "app/menu_vram.hpp"
+#include "app/setup_screen.hpp"
 #include "app/room_openness.hpp"
 #include "engine/dat.hpp"
 #include "engine/exe_coverage.hpp"
@@ -308,6 +309,7 @@ void App::parseArgs(int argc, char** argv) {
         else if (a == "--model-cull") g_modelsBothSides = std::stoi(argv[++i]) == 0;
         else if (a == "--cullsign") cullSign = std::stof(argv[++i]); // debug: -1 shows back faces
         else if (a == "--visible") visibleArg = true;
+        else if (a == "--setup") setupArg = true; // the setup screen (app/setup_screen) before the game
         else if (a == "--window-pos" && i + 2 < argc) {
             const int x = std::stoi(argv[++i]), y = std::stoi(argv[++i]);
             windowPosArg = std::pair{x, y};
@@ -337,8 +339,15 @@ int App::init() {
                           resizeTest || !voiceTestArg.empty();
     // the safety net: a scripted run that has not ended after this many frames quits anyway
     scriptedFrameLimit = uint64_t(playScript.size()) * 4 + uint64_t(shotFrames) + 18000;
-    // the player's copy of the game: asked for (a folder picker) when it is not where opendash.ini says
-    if (!ensureGameFiles(cfg, !scripted)) return 1;
+    // the player's copy of the game: the setup screen (after the window) chooses it on the first start (no
+    // opendash.ini yet) or when it is not where opendash.ini says; a scripted run only checks it
+    std::error_code iniError;
+    const bool firstStart = !std::filesystem::exists(od::configPath(), iniError) || !gameFilesFound(cfg);
+    if (scripted && !gameFilesFound(cfg)) {
+        SDL_Log("game files: not found (data=%s, dat_dir=%s, exe=%s, disc=%s)", cfg.data.c_str(),
+                cfg.datDir.string().c_str(), cfg.exePath.string().c_str(), cfg.disc.string().c_str());
+        return 1;
+    }
     // the display settings saved by the options page; --window WxH and the scripted runs: a window of that size /
     // the default. Created hidden, shown once in its mode (no window flashing at the default size first)
     video = videoFromConfig(cfg, SDL_GetPrimaryDisplay());
@@ -372,6 +381,17 @@ int App::init() {
 #endif
                                      window);
         return 1;
+    }
+    if (!scripted && (setupArg || firstStart)) {
+        if (!runSetup(window, *renderer, firstStart)) return 0; // the player quit
+        cfg = od::loadConfig(); // what the screen saved
+        od::port::setQuickDoorExits(cfg.quickDoorExits);
+        if (windowArgW <= 0) {
+            video = videoApply(window, videoFromConfig(cfg, SDL_GetDisplayForWindow(window)));
+            if (video.display != DisplayMode::Windowed) lastFullscreen = video.display;
+            SDL_GetWindowSizeInPixels(window, &width, &height);
+            renderer->resize(width, height);
+        }
     }
 
     cam.cullSign = cullSign;
@@ -450,7 +470,6 @@ int App::init() {
         playerView.logSkateCam = !playScript.empty();
         playerView.audioInit(cfg, audioArg && (!scripted || audioDeviceArg)); // scripted runs: silent (no device)
         playerView.langDir = cfg.langDir;
-        playerView.restoredVoices = cfg.restoredVoices;
         subtitles.enabled = cfg.subtitles;
         subtitles.direct = cfg.subtitlesDirect;
         playerView.setLanguage(od::lang::parseLanguage(langArg.empty() ? cfg.lang : langArg));
