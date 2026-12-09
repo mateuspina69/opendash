@@ -70,8 +70,6 @@ BankSegment modelBankSegment(const GameFile& st) {
             r.bankOffset = p;
             return r;
         }
-        if (h & 0x80000000u) r.playerAnims = long(p);
-        else r.extra = long(p);
         if (!(h & 0x3FFFFFFFu)) break;
         p += h & 0x3FFFFFFFu;
     }

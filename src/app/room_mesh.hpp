@@ -70,9 +70,8 @@ struct RoomMesh {
     std::map<int, uint8_t> segFileFlags;           // segment -> flags byte in the file (viewer)
     std::map<int, std::vector<od::RenderVertex>> entryGeom; // bank entry -> model space (game axes), all parts
     std::vector<uint8_t> bank;                     // the type-1 bank proper (mapped for Maybe_BindActorModel)
-    std::vector<uint8_t> bankSegment;              // the whole type-1 segment (leading records + bank, FUN_005f3200)
+    std::vector<uint8_t> bankSegment;              // the type-1 segment the stage load puts in a buffer
     uint32_t bankOffset = 0;                       // the bank inside bankSegment
-    long playerAnims = -1, bankExtra = -1;         // the bit-31 / bit-30 records (player +0x298 / 0xa71fbc)
     std::vector<od::BankEntry> bankIndex;
     // the alternate banks (g_altBankDat): the script DAT in each of the two type-1 buffers (kAltBankBuffers). The
     // scripts alternate them (0x6d000c): the next scene's DAT is loaded into one buffer while the casts of the

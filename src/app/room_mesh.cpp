@@ -215,8 +215,6 @@ void loadBankGeometry(RoomMesh& mesh, const od::GameFile& st, int shift, SliceFn
         const od::BankSegment bs = od::modelBankSegment(st);
         mesh.bankSegment.assign(bs.seg.begin(), bs.seg.end());
         mesh.bankOffset = uint32_t(bs.bankOffset);
-        mesh.playerAnims = bs.playerAnims;
-        mesh.bankExtra = bs.extra;
     }
     mesh.bankIndex = entries;
 }

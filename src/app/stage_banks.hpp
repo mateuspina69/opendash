@@ -18,6 +18,7 @@ struct StageBanks {
     uint8_t stage = 0xff;                  // the stage they are of (0xff: none)
     std::array<std::string, 2> names;      // the DAT in each type-1 buffer ("" = the buffer holds none of a script's)
     uint8_t bankBuffer = 0;                // StageState::bankBuffer: the buffer the next DAT goes into
+    uint8_t stageSlot = 0xff;              // the buffer the stage load put the stage's own bank in (0xff: none)
     uint32_t modelBank = 0, stageAnims = 0, stageAnimsExtra = 0;
     bool any() const { return !names[0].empty() || !names[1].empty(); }
     friend bool operator==(const StageBanks&, const StageBanks&) = default;

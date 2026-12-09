@@ -517,6 +517,10 @@ int run(const WorldArgs& given) {
     od::port::display().mode = 0;
     od::port::display().maskTicks = 1;
     od::port::display().pace = 2;
+    // the stage load flips the type-1 buffers and puts the stage's bank in the one now current: from the entering
+    // player's parity it lands in the buffer that game holds it in, and the actors bind the same model addresses
+    if (w.stageBanks && w.stageBanks->stageSlot < kAltBankBuffers.size())
+        od::port::stage().bankBuffer = uint8_t(w.stageBanks->stageSlot ^ 1u);
     if (!view->enterPlay(current)) {
         SDL_Log("world: %s", view->playError.c_str());
         return 1;

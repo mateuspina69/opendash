@@ -10,7 +10,7 @@ void put32(std::vector<uint8_t>& o, uint32_t v) {
 } // namespace
 
 std::vector<uint8_t> encodeStageBanks(const StageBanks& b) {
-    std::vector<uint8_t> o{b.stage, b.bankBuffer};
+    std::vector<uint8_t> o{b.stage, b.bankBuffer, b.stageSlot};
     for (const std::string& n : b.names) {
         o.push_back(uint8_t(n.size()));
         o.insert(o.end(), n.begin(), n.end());
@@ -24,10 +24,11 @@ std::vector<uint8_t> encodeStageBanks(const StageBanks& b) {
 std::optional<StageBanks> decodeStageBanks(std::span<const uint8_t> bytes) {
     size_t at = 0;
     const auto left = [&] { return bytes.size() - at; };
-    if (left() < 2) return std::nullopt;
+    if (left() < 3) return std::nullopt;
     StageBanks b;
     b.stage = bytes[at++];
     b.bankBuffer = bytes[at++];
+    b.stageSlot = bytes[at++];
     for (std::string& n : b.names) {
         if (left() < 1) return std::nullopt;
         const size_t len = bytes[at++];

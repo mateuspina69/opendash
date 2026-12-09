@@ -46,13 +46,11 @@ struct BankModel {
 std::span<const uint8_t> modelBank(const GameFile& stFile); // throws if absent
 // the stage file holds a type-1 (model bank) segment (ST57, the staff roll's stage, has none)
 bool hasModelBank(const GameFile& stFile);
-// The whole type-1 segment as FUN_005f3200 walks it after the stage load: leading records (header bit 31: the
-// player's per-stage animation table -> 0xa71fb8 = player +0x298; bit 30: 0xa71fbc = record + 4), then the bank
+// The whole type-1 segment as the stage load puts it in a type-1 buffer: leading records (header bit 31 / 30: the
+// player's stage animation tables, FUN_005f3200 walks them), then the bank at bankOffset
 struct BankSegment {
     std::span<const uint8_t> seg;
     size_t bankOffset = 0;
-    long playerAnims = -1; // offset of the bit-31 record (or -1)
-    long extra = -1;       // offset of the bit-30 record (or -1)
 };
 BankSegment modelBankSegment(const GameFile& stFile); // throws if absent
 std::vector<BankEntry> bankEntries(std::span<const uint8_t> bank);

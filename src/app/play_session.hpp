@@ -85,7 +85,6 @@ struct PlayerView {
     // scripts switch segment flags, FUN_00600f10) -- the collision reads the same bytes.
     static constexpr uint32_t kRoomBlock = 0x7e000000;   // OpenDash's copy of the room block
     static constexpr uint32_t kStageParams = 0x7fe00000; // *0xa6d208: stage render parameters (+3 = shift)
-    static constexpr uint32_t kBank = 0x7d000000;        // OpenDash's copy of the model bank (*0x6d0074)
     int bankStage = -1;
     // language (F1 / --lang / opendash.ini lang=): Japanese = the PC data; English / Portuguese = the PS1 packs
     // (engine/lang): message banks of the same stem as the room DAT, PS1 font, ODXA voice packs
@@ -127,7 +126,16 @@ struct PlayerView {
     bool bigMessageBank = false;
     bool startWasDown = false;
     void loadExeBanks();
-    uint32_t bankAt = 0;        // where the bank is mapped
+    // The stage's model bank, as the exe's stage load leaves it: the load (0x5411c0 substate 3) flips the type-1
+    // buffers and loads the stage file's type-1 segment into the current one, the stage setup (0x5d5a80) walks it
+    // (0x5f3200: the player's stage animations, the model bank 0x6d0074). A room switch inside the stage loads
+    // nothing. bankLoadStage: the stage whose bank the last stage load placed (-1: a stage load is due);
+    // stageBankSlot: the type-1 buffer it went into (kAltBankBuffers; -1 none); bankAt: its bank proper there
+    int bankLoadStage = -1;
+    int stageBankSlot = -1;
+    uint32_t bankAt = 0;
+    void stageBankLoad(const RoomMesh& mesh);
+    void placeStageBank(const RoomMesh& mesh, uint8_t slot);
     int roomStage = -1, roomSub = -1; // the room bound to the logic
     // ---- the room's actors: game/stage_setup (the game's own stage / room setup with the current story and flags) --
     std::vector<uint8_t> storySave;    // --story-save N: free play with this save's story state / flags

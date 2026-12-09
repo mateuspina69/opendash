@@ -620,6 +620,37 @@ void PlayerView::bindRoomData(const RoomMesh& mesh, int param) {
     audioBindRoom(mesh);
 }
 
+// exe 0x5411c0 substate 3 (the type-1 buffers flipped, the stage file loaded: its type-1 segment into the buffer now
+// current, exe 0x40eb90) and the stage setup's walk (0x5d5a80 -> 0x5f3200: the player's stage animations 0xa71fb8 /
+// 0xa71fbc, the model bank 0x6d0074 past the leading records). A stage file with no type-1 segment (ST57) loads
+// nothing there: the walk reads what the buffer holds.
+void PlayerView::stageBankLoad(const RoomMesh& mesh) {
+    od::port::StageState& st = od::port::stage();
+    st.bankBuffer ^= 1u;
+    placeStageBank(mesh, uint8_t(st.bankBuffer));
+    od::port::stageBankWalk();
+}
+
+// the stage's type-1 segment in buffer `slot` (kAltBankBuffers; the buffer's memory as the exe's: zero until loaded)
+void PlayerView::placeStageBank(const RoomMesh& mesh, uint8_t slot) {
+    constexpr uint32_t kBufferSize = 0x18000; // 0x754800 / 0x76c800
+    const uint32_t at = kAltBankBuffers[slot];
+    if (mesh.bankSegment.size() > kBufferSize) {
+        char msg[96];
+        std::snprintf(msg, sizeof msg, "%s: its model bank (0x%zx bytes) overruns the type-1 buffer",
+                      mesh.roomFileName.c_str(), mesh.bankSegment.size());
+        throw std::runtime_error(msg);
+    }
+    if (!files.mapped(at, kBufferSize)) files.zero(at, kBufferSize);
+    if (!mesh.bankSegment.empty()) files.map(at, mesh.bankSegment);
+    if (!g_altBankDat[slot].empty()) { // a script's DAT there before: the stage's bank replaces it
+        g_altBankDat[slot].clear();
+        assetsDirty = true;
+    }
+    stageBankSlot = slot;
+    bankAt = at + mesh.bankOffset;
+}
+
 void PlayerView::bindRoomFiles(const RoomMesh& mesh) {
     od::port::actorCollisionReset();
     od::port::GameState& game = od::port::gameState();
@@ -666,22 +697,11 @@ void PlayerView::bindRoomFiles(const RoomMesh& mesh) {
         stageParams[3] = uint8_t(mesh.shift); // +3: the coordinate shift
         od::port::roomDraw().params.pointAt(kStageParams);
     }
-    // the room model bank (*0x6d0074: Maybe_BindActorModel, the animation / skeleton pointers of the actors), at
-    // OpenDash's own address (the native spawn points the actors into it)
-    if (!mesh.bank.empty()) {
-        const uint32_t at = kBank;
-        if (!mesh.bankSegment.empty() && at >= mesh.bankOffset) {
-            // FUN_005f3200: the segment's leading records sit before the bank -- the player's stage animations
-            // (ids >= 0x80, cutscene poses: player +0x298 = 0xa71fb8) and the 0xa71fbc table
-            const uint32_t segBase = at - mesh.bankOffset;
-            files.map(segBase, mesh.bankSegment);
-            if (mesh.playerAnims >= 0) od::port::player().stageAnims = segBase + uint32_t(mesh.playerAnims);
-            if (mesh.bankExtra >= 0) od::port::player().stageAnimsExtra = segBase + uint32_t(mesh.bankExtra) + 4;
-        } else {
-            files.map(at, mesh.bank);
-        }
-        od::port::stage().modelBank = at;
-        bankAt = at;
+    // the stage's model bank (*0x6d0074: Maybe_BindActorModel, the animation / skeleton pointers of the actors): placed
+    // by a stage load only, a room switch inside the stage keeps the buffers and pointers as they are
+    if (bankLoadStage != mesh.stage) {
+        bankLoadStage = mesh.stage;
+        stageBankLoad(mesh);
     }
     const auto block = od::roomBlock(*mesh.roomFile);
     const od::RoomGrid grid = od::roomGrids(block).at(size_t(mesh.grid));
@@ -940,23 +960,6 @@ bool PlayerView::fadeWhite() const { return play && !cutsceneHold() && od::port:
 void PlayerView::enterRoomOfState(int param) {
     const int st = od::port::gameState().stage, sb = od::port::gameState().room;
     if (gameStarted && (!room || room->stage != st)) playerFiles(); // the stage load's FUN_005d5c40
-    // an in-stage room switch loads nothing on the game's side: the type-1 buffers a script's DAT loads filled
-    // (g_altBankDat: their player stage animations 0xa71fb8, model bank 0x6d0074) stay as they are -- OpenDash's
-    // room load re-maps the stage bank over them, so the buffers and the pointers are kept across the switch
-    std::array<std::vector<uint8_t>, 2> keptBank;
-    uint32_t keptPtrs[3] = {};
-    bool keepBank = false;
-    for (size_t k = 0; k < keptBank.size(); ++k) {
-        if (!room || room->stage != st || g_altBankDat[k].empty() || !files.mapped(kAltBankBuffers[k], 0x18000)) continue;
-        const auto v = files.view(kAltBankBuffers[k], 0x18000);
-        keptBank[k].assign(v.begin(), v.end());
-        keepBank = true;
-    }
-    if (keepBank) {
-        keptPtrs[0] = od::port::stage().modelBank;
-        keptPtrs[1] = od::port::player().stageAnims;
-        keptPtrs[2] = od::port::player().stageAnimsExtra;
-    }
     // the same room again through the in-stage warp (request 0xff: FUN_005e08d0 moves every actor by the exit delta,
     // then roomInit(-1); the ST0E train track wraps so every ~128 ticks): seamless in the exe, so the orbit
     // camera keeps its yaw / pitch instead of being placed behind the player like after an arrival
@@ -964,8 +967,7 @@ void PlayerView::enterRoomOfState(int param) {
     if (warpSameRoom && warpPending) {
         warpPending = false;
         // the warp keeps the room: only the exe's room function [0x8d397c + stage](-1) (its actor part), not the
-        // OpenDash room bind (bank / player animation pointers re-mapped: Megaman's walk / shot
-        // animation fell back to the default pose on every wrap)
+        // OpenDash room bind
         try {
             od::port::roomSetupActors(param);
         } catch (const std::exception& e) {
@@ -985,13 +987,6 @@ void PlayerView::enterRoomOfState(int param) {
     for (float& o : renderOffset) o = 0.0f; // a real arrival: the game's own frame again
     warpPending = false;
     bindRoomData(*room, param);
-    if (keepBank) {
-        for (size_t k = 0; k < keptBank.size(); ++k)
-            if (!keptBank[k].empty()) files.map(kAltBankBuffers[k], keptBank[k]);
-        od::port::stage().modelBank = keptPtrs[0];
-        od::port::player().stageAnims = keptPtrs[1];
-        od::port::player().stageAnimsExtra = keptPtrs[2];
-    }
     const od::port::Player& pl = od::port::player();
     SDL_Log("transition: room ST%02X sub %d, player %d %d %d yaw %d", st, sb, int(pl.pos.x.whole),
             int(pl.pos.y.whole), int(pl.pos.z.whole), int(pl.rotation.y));
@@ -1741,6 +1736,7 @@ void PlayerView::gameModeInit() {
         od::port::roomDraw().depthRanges[k] = uint16_t(0xe00u >> k);
     }
     od::port::gameModeInitState();
+    bankLoadStage = -1; // the game's first room comes through a stage load
 }
 
 bool PlayerView::startGameFromState(int stage, int sub) {
@@ -1917,6 +1913,7 @@ StageBanks PlayerView::stageBanks() const {
     b.stage = uint8_t(room->stage);
     b.names = g_altBankDat;
     b.bankBuffer = od::port::stage().bankBuffer;
+    b.stageSlot = stageBankSlot < 0 ? 0xff : uint8_t(stageBankSlot);
     b.modelBank = od::port::stage().modelBank;
     b.stageAnims = od::port::player().stageAnims;
     b.stageAnimsExtra = od::port::player().stageAnimsExtra;
@@ -1925,6 +1922,16 @@ StageBanks PlayerView::stageBanks() const {
 
 void PlayerView::applyStageBanks(const StageBanks& b) {
     if (!room || b.stage != uint8_t(room->stage) || b == stageBanks()) return;
+    // the stage's own bank in the buffer the session's stage load put it in (the actors' model addresses are the
+    // same on every machine), before the scripts' DATs: one loaded over it is what that buffer holds now
+    if (b.stageSlot < kAltBankBuffers.size() && int(b.stageSlot) != stageBankSlot) {
+        try {
+            placeStageBank(*room, b.stageSlot);
+            assetsDirty = true;
+        } catch (const std::exception& e) {
+            SDL_Log("stage banks: the stage's bank: %s", e.what());
+        }
+    }
     for (size_t k = 0; k < b.names.size(); ++k) {
         if (b.names[k] == g_altBankDat[k]) continue;
         if (!b.names[k].empty()) {
