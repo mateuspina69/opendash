@@ -26,7 +26,7 @@ files still come from your copy (see below).
 
 - An installed copy of the PC version of *Mega Man Legends 2* (the `dat/` folder and `dash2.exe`).
 - Windows 10/11, Visual Studio 2026 (C++ workload), CMake 3.28+, [vcpkg](https://vcpkg.io) (manifest mode); or
-  Linux with GCC 13+ / Clang 17+, CMake 3.28+, Ninja, SDL3, stb, NanoSVG, xxHash, DXC and a Vulkan 1.3 driver.
+  Linux with GCC 13+ / Clang 17+, CMake 3.28+, Ninja, SDL3, DXC and a Vulkan 1.3 driver.
 - Python 3.11+, and Git with Git LFS (the configure fetches the upscaler SDKs).
 
 ## Building
@@ -47,8 +47,8 @@ The configure fetches the pinned upscaler SDKs (DLSS, FSR, XeSS, NIS) into `thir
 `tools/fetch_sdks.py`. Every build includes all four; each one is offered at run time
 when its DLL is next to the exe and the GPU supports it.
 
-On Linux (Arch: `pacman -S cmake ninja sdl3 stb nanosvg xxhash directx-shader-compiler vulkan-icd-loader`; NVRHI, Dear ImGui
-and DirectXMath are fetched by the configure at pinned versions):
+On Linux (Arch: `pacman -S cmake ninja sdl3 directx-shader-compiler vulkan-icd-loader`; the other libraries are
+fetched by the configure at pinned versions):
 
 ```
 cmake --preset linux
@@ -58,6 +58,9 @@ cmake --build --preset linux-release
 The Linux build renders through Vulkan (dynamic rendering, synchronization2). Its upscaler is FSR 3.1, built when
 `python tools/fetch_sdks.py --only fidelityfx-vk` has fetched the SDK and `glslangValidator` is installed; the
 depth buffer is D32 with the scene's depth written at D24 precision, so coplanar faces tie as on Direct3D 12.
+
+`tools/linux/release.sh <folder>` builds the release package in a container (Docker): an exe for any distribution with
+glibc 2.31 or newer and a Vulkan loader.
 
 On its first start OpenDash opens its setup screen: choose the game data (the installed PC version, or the USA PS1
 disc image) with the system's file dialog, and the settings; they are saved in `opendash.ini` next to the executable.

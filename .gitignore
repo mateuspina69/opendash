@@ -7,6 +7,7 @@
 !/tools/dump_pages.py
 !/tools/upscale_pages.py
 !/tools/world_compare.py
+!/tools/linux/
 /tests/data/
 /lang/
 /screenshots/

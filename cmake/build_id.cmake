@@ -12,7 +12,7 @@ set(kNetPaths src/game src/content src/engine src/net src/app/netplay.cpp src/ap
     src/app/world_host.hpp src/app/world_link.cpp src/app/world_link.hpp src/app/world_process.cpp src/app/world_process.hpp
     src/app/stage_banks.cpp src/app/stage_banks.hpp src/app/scene_pads.hpp)
 
-execute_process(COMMAND "${GIT}" -C "${SRC}" ls-files --cached --others --exclude-standard --deduplicate -- ${kNetPaths}
+execute_process(COMMAND "${GIT}" -C "${SRC}" ls-files --cached --others --exclude-standard -- ${kNetPaths}
                 OUTPUT_VARIABLE listed OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE rc)
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "build id: git ls-files failed in ${SRC} (${rc})")
@@ -24,6 +24,7 @@ foreach(f IN LISTS listed)
         list(APPEND files "${f}")
     endif()
 endforeach()
+list(REMOVE_DUPLICATES files) # (git ls-files --deduplicate needs git 2.31)
 list(SORT files)
 if(NOT files)
     message(FATAL_ERROR "build id: no sources under ${kNetPaths} in ${SRC}")
