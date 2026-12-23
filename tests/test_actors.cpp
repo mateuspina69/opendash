@@ -169,7 +169,7 @@
 #include "game/effects_draw.hpp"
 #include "translator/game_memory.hpp"
 #include "game/hit_list.hpp"
-#include "game/modern_play.hpp"
+#include "game/improvements.hpp"
 #include "game/player/player_update.hpp"
 #include "game/fade.hpp"
 #include "game/room_uv_animation.hpp"
@@ -598,7 +598,7 @@ int main(int argc, char** argv) {
     if (argc < 4) return 2;
     const fs::path datDir = argv[1], exe = argv[2], data = argv[3];
     od::bindTestDataSource(exe);
-    od::port::setModernPlay(false); // the goldens hold the exe's gameplay (game/modern_play)
+    od::port::setImprovements(od::port::Improvements::none()); // the goldens hold the exe's gameplay
     const int maxReports = argc > 4 ? std::stoi(argv[4]) : 3;
     const std::string only = argc > 5 ? argv[5] : ""; // optional: only goldens whose name contains this
     std::vector<fs::path> files;

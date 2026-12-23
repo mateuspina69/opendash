@@ -17,6 +17,7 @@
 
 #include "app/dat_cache.hpp"
 #include "app/game_files.hpp"
+#include "app/game_improvements.hpp"
 #include "app/log_file.hpp"
 #include "app/play_session.hpp"
 #include "app/room_mesh.hpp"
@@ -331,7 +332,7 @@ private:
 // The receiver of a world's network state: the room's files and each actor's animation, no world update
 int runClient(const WorldArgs& w) {
     od::Config cfg = od::loadConfig();
-    od::port::setQuickDoorExits(cfg.quickDoorExits); // (a world arms its players' exits: the host's choice)
+    applyImprovements(cfg); // (the players it simulates, their exits: the host's choice)
     if (!gameFilesFound(cfg)) {
         SDL_Log("world: the game files opendash.ini names are missing");
         return 1;
@@ -424,7 +425,7 @@ int run(const WorldArgs& given) {
     if (given.client) return runClient(given);
     WorldArgs w = given;
     od::Config cfg = od::loadConfig();
-    od::port::setQuickDoorExits(cfg.quickDoorExits); // (a world arms its players' exits: the host's choice)
+    applyImprovements(cfg); // (the players it simulates, their exits: the host's choice)
     if (!gameFilesFound(cfg)) {
         SDL_Log("world: the game files opendash.ini names are missing");
         return 1;

@@ -471,9 +471,32 @@ private:
                     {"medio", "Medium", ""},
                     {"pequeno", "Small", ""}},
                    "medio"));
-        add(toggle("quick_door_exits", "Quick door exits",
-                   "Doors leave the room as quickly as the other exits, without the original's wipe and fades.",
-                   false));
+
+        // ---- improvements ----
+        add(toggle("improvements", "Improvements",
+                   "OpenDash's changes to how the game plays. Each one below has its own switch. In co-op the host's "
+                   "choice counts.",
+                   true, "The ones turned on below.", "None: the game plays as the original."));
+        const auto improvement = [this](Setting s, std::function<bool()> when = {}) {
+            s.shown = [this, when = std::move(when)] { return get("improvements") == "1" && (!when || when()); };
+            add(std::move(s));
+        };
+        improvement(toggle("moving_fire", "Fire on the move",
+                           "With the fire button held, running, turning or stopping does not interrupt the shots.",
+                           true));
+        improvement(toggle("shot_cancel", "Shot animation cancel",
+                           "A tap forward cuts the end of the shot's animation and the next shot comes sooner, as in "
+                           "the original.",
+                           true),
+                    [this] { return get("moving_fire") == "1"; }); // the original always has it
+        improvement(toggle("steady_lock_on", "Steady lock-on",
+                           "The lock-on takes no target through a wall and stays on its target when Mega Man is hit.",
+                           true));
+        improvement(toggle("quick_exits", "Quick exits",
+                           "Areas are left with a short fade and load quickly, without the original's wipe.", true));
+        improvement(toggle("quick_door_exits", "Quick door exits",
+                           "Doors leave the room as quickly as the other exits, without the original's wipe and fades.",
+                           false));
         {
             Setting s;
             s.key = "keys", s.label = "Controls", s.kind = Kind::Bindings;
@@ -533,7 +556,10 @@ private:
                  {"Look",
                   {idx("fog"), idx("fog_distance"), idx("fog_source"), idx("water"), idx("weather"),
                    idx("particle_lights"), idx("dissolve"), idx("clearance"), idx("texture_pack")}},
-                 {"Game", {idx("button_style"), idx("text_size"), idx("quick_door_exits"), idx("keys")}},
+                 {"Game", {idx("button_style"), idx("text_size"), idx("keys")}},
+                 {"Improvements",
+                  {idx("improvements"), idx("moving_fire"), idx("shot_cancel"), idx("steady_lock_on"),
+                   idx("quick_exits"), idx("quick_door_exits")}},
                  {"Co-op",
                   {idx("net"), idx("net_join"), idx("net_port"), idx("net_name"), idx("net_key"), idx("coop_gate")}},
                  {"Files",

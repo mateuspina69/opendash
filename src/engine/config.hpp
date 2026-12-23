@@ -51,9 +51,14 @@ struct Config {
     std::string water = "remaster";
     // weather= remaster|classic (F1 Video): the snow / blizzard (OpenDash's, in the world, or the game's screen quads)
     std::string weather = "remaster";
-    // quick_door_exits= 0|1 (F1 Jogo): the doors too leave by the quick exit (game/fade setQuickDoorExits); 0 = their
+    // quick_door_exits= 0|1 (F1 Jogo): the doors too leave by the quick exit (game/fade quickExit); 0 = their
     // PS1 wipe and fades
     bool quickDoorExits = false;
+    // OpenDash's changes to the game (F1 Jogo "melhorias", game/improvements): improvements= 0|1, off = none of the
+    // ones below nor quick_door_exits, whatever their own keys; moving_fire=, shot_cancel=, steady_lock_on=,
+    // quick_exits= 0|1
+    bool improvements = true;
+    bool movingFire = true, shotCancel = true, steadyLockOn = true, quickExits = true;
     // dissolve= 0|1 (F1 Visual): the scenery between the camera and the characters in focus (the player, the lock-on
     // target) dissolves around them, Baldur's Gate style
     bool dissolve = true;

@@ -1,0 +1,29 @@
+// OpenDash's changes to the exe's gameplay, each with its own switch (opendash.ini, the setup screen, F1):
+//   - moving fire: moving never cancels the buster's shot while its button is held (game/player/moving_fire);
+//   - shot cancel: running forward still cuts the shot's recovery, as in the exe, which has it without moving fire too;
+//   - quick exits / quick door exits: an area's exits, and the doors, leave without the original's wipe and fades
+//     (game/fade quickExit);
+//   - steady lock-on: no new target through a wall, a target out of reach let go, a target without a lock-on point
+//     kept a moment (game/lock_on_targets selectLockOnTargets) and kept through a knock-back (game/player/player_update
+//     updateLockOn);
+//   - free aim: the shots go to the crosshair's point (game/modern_aim), the fast ones hit along their whole move
+//     (game/shots/shot_common submitShotSweep). Part of the modern controls, with no switch of its own.
+// None of them: the exe's gameplay, which the actor goldens hold (test_actors).
+#pragma once
+
+namespace od::port {
+
+struct Improvements {
+    bool movingFire = true;
+    bool shotCancel = true;
+    bool steadyLockOn = true;
+    bool quickExits = true;
+    bool quickDoorExits = false;
+    bool freeAim = true;
+    static constexpr Improvements none() { return {false, false, false, false, false, false}; }
+};
+
+const Improvements& improvements();
+void setImprovements(const Improvements& on);
+
+} // namespace od::port

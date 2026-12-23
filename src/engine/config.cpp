@@ -122,6 +122,11 @@ Config configFromValues(const std::map<std::string, std::string>& values) {
         if (key == "water") cfg.water = trim(value);
         if (key == "weather") cfg.weather = trim(value);
         if (key == "quick_door_exits") cfg.quickDoorExits = trim(value) == "1";
+        if (key == "improvements") cfg.improvements = trim(value) != "0";
+        if (key == "moving_fire") cfg.movingFire = trim(value) != "0";
+        if (key == "shot_cancel") cfg.shotCancel = trim(value) != "0";
+        if (key == "steady_lock_on") cfg.steadyLockOn = trim(value) != "0";
+        if (key == "quick_exits") cfg.quickExits = trim(value) != "0";
         if (key == "dissolve") cfg.dissolve = trim(value) != "0";
         if (key == "particle_lights") cfg.particleLights = trim(value) == "1";
         if (key == "clearance") cfg.clearance = trim(value) != "0";

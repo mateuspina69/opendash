@@ -246,7 +246,7 @@ void runInput(Player& p) {
         p.enterSub(PlayerSub::Idle);
         p.lean = 0;
         p.leanTarget = 0;
-        cancelArmUnlessFiring(p); // exe 0x5721e0 (game/player/moving_fire)
+        cancelShotRecovery(p); // exe 0x5721e0 (game/player/moving_fire)
         return;
     case MoveDir::Left:
     case MoveDir::Right: {
@@ -323,7 +323,10 @@ void runMotion(Player& p) {
         requestAnimId(p, runStartAnims[uint32_t(int(p.moveDir()) * 4 + int(p.prevMoveDir()))], 0, true);
         runSpeed(p, kRunStop);
         if (p.inWater != 0 || p.slippery != 0) runSpeed(p, 0);
-        if (p.moveDir() != p.prevMoveDir()) cancelArmUnlessFiring(p); // exe 0x5721e0 (game/player/moving_fire)
+        if (p.moveDir() != p.prevMoveDir()) { // exe 0x5721e0 (game/player/moving_fire)
+            if (p.moveDir() == MoveDir::Forward) cancelShotRecovery(p);
+            else cancelArmUnlessFiring(p);
+        }
         if (p.moveDir() == MoveDir::Forward && (p.armFlags & kArmUp)) {
             const int frame = p.upper.key.frame;
             const PlayerAnim id = (p.armFlags & kArmBuster) == 0 ? specialArmAnim(p) : busterArmAnim(p);

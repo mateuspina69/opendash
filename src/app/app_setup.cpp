@@ -18,6 +18,7 @@
 #include <system_error>
 
 #include "app/game_files.hpp"
+#include "app/game_improvements.hpp"
 #include "app/menu_vram.hpp"
 #include "app/setup_screen.hpp"
 #include "app/room_openness.hpp"
@@ -331,7 +332,7 @@ int App::init() {
     }
     if (const char* base = SDL_GetBasePath()) od::setConfigDir(base); // opendash.ini next to the executable
     cfg = od::loadConfig();
-    od::port::setQuickDoorExits(cfg.quickDoorExits);
+    applyImprovements(cfg);
     // scripted / automated runs (--shot, --shot-every, --playscript, --doortest, the self-tests) render into a
     // hidden window and quit by themselves: nothing pops up, takes the focus or stays open; only plain interactive
     // launches show a window
@@ -385,7 +386,7 @@ int App::init() {
     if (!scripted && (setupArg || firstStart)) {
         if (!runSetup(window, *renderer, firstStart)) return 0; // the player quit
         cfg = od::loadConfig(); // what the screen saved
-        od::port::setQuickDoorExits(cfg.quickDoorExits);
+        applyImprovements(cfg);
         if (windowArgW <= 0) {
             video = videoApply(window, videoFromConfig(cfg, SDL_GetDisplayForWindow(window)));
             if (video.display != DisplayMode::Windowed) lastFullscreen = video.display;

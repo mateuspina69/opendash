@@ -4,6 +4,7 @@
 
 #include "game/display.hpp"
 #include "game/fade_state.hpp"
+#include "game/improvements.hpp"
 #include "game/transition_state.hpp"
 
 #include <algorithm>
@@ -13,7 +14,6 @@ namespace od::port {
 namespace {
 
 int gExitWipeTicks = 12;
-bool gQuickDoorExits = false;
 
 // the exits through a door: the door's leaves (or the door actor) play before the PS1's wipe
 bool doorExit(uint8_t kind) {
@@ -26,7 +26,7 @@ bool doorExit(uint8_t kind) {
     default: return false;
     }
 }
-bool quickKind(uint8_t kind) { return gQuickDoorExits || !doorExit(kind); }
+bool quickKind(uint8_t kind) { return doorExit(kind) ? improvements().quickDoorExits : improvements().quickExits; }
 
 // What a request sets up (exe 0x53f6b0's switch)
 enum class FadeSetup : uint8_t {
@@ -180,8 +180,6 @@ void approximatedSlideTick(FadeTask& fade) {
 } // namespace
 
 void setExitWipeTicks(int ticks) { gExitWipeTicks = std::clamp(ticks, 1, 0x7f); }
-void setQuickDoorExits(bool on) { gQuickDoorExits = on; }
-bool quickDoorExits() { return gQuickDoorExits; }
 bool quickExit() {
     const TransitionRequest& r = transitionRequest();
     return r.fadeOut != kNoFade && quickKind(r.kind);

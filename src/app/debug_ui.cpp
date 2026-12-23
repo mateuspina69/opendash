@@ -1,7 +1,7 @@
 #include "game/player/player_input.hpp"
-#include "game/fade.hpp"
 #include "app/ui/prompts.hpp"
 #include "app/app.hpp"
+#include "app/game_improvements.hpp"
 #include "app/music_choice.hpp"
 
 #include <imgui.h>
@@ -90,15 +90,36 @@ void App::drawDebugMenu() {
                     od::port::gameState().zenny = 9999999;
                     SDL_Log("cheat: special weapons, buster parts, helmets, armours, shoes, items, slot 3, zenny");
                 }
-                bool quickDoors = od::port::quickDoorExits();
-                if (ImGui::Checkbox("saida rapida nas portas", &quickDoors)) {
-                    od::port::setQuickDoorExits(quickDoors);
-                    od::saveConfigValue("quick_door_exits", quickDoors ? "1" : "0");
+                if (ImGui::TreeNode("Melhorias")) { // OpenDash's changes to the game (app/game_improvements)
+                    const auto item = [&](const char* label, const char* key, bool& on, const char* tip) {
+                        if (ImGui::Checkbox(label, &on)) {
+                            applyImprovements(cfg);
+                            od::saveConfigValue(key, on ? "1" : "0");
+                        }
+                        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tip);
+                    };
+                    item("melhorias ligadas", "improvements", cfg.improvements,
+                         "Desmarcado: o jogo se comporta como o original, sem nenhuma das melhorias abaixo\n"
+                         "(no multiplayer vale o do host).");
+                    ImGui::BeginDisabled(!cfg.improvements);
+                    item("atirar andando", "moving_fire", cfg.movingFire,
+                         "Com o botao de tiro segurado, andar, virar ou parar nao interrompe os tiros.");
+                    ImGui::BeginDisabled(!cfg.movingFire); // without it the original's cancel is always there
+                    item("cancelar a animacao do tiro", "shot_cancel", cfg.shotCancel,
+                         "Um toque para a frente corta o fim da animacao do tiro e o proximo sai antes, como no\n"
+                         "original.");
+                    ImGui::EndDisabled();
+                    item("mira travada firme", "steady_lock_on", cfg.steadyLockOn,
+                         "A mira nao trava atraves de paredes e nao se solta quando o Mega Man apanha.");
+                    item("saida rapida das areas", "quick_exits", cfg.quickExits,
+                         "O fim da saida escurece e a area seguinte carrega rapido, sem a cortina do PS1.");
+                    item("saida rapida nas portas", "quick_door_exits", cfg.quickDoorExits,
+                         "Desmarcado: as portas abrem e a cortina de saida do PS1 toca inteira.\n"
+                         "Marcado: o fim da saida escurece e a sala seguinte carrega rapido, como nas\n"
+                         "outras saidas.");
+                    ImGui::EndDisabled();
+                    ImGui::TreePop();
                 }
-                if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("Desmarcado: as portas abrem e a cortina de saida do PS1 toca inteira.\n"
-                                      "Marcado: o fim da saida escurece e a sala seguinte carrega rapido, como nas\n"
-                                      "outras saidas (no multiplayer vale o do host).");
                 // the title menu offers difficulties 1..1 + min(0xa6d19c, 3) only when that record is set
                 // (0x4292cb / 0x4295b0); else a new game is difficulty 1 (0x4292e5)
                 uint16_t records = 0;

@@ -58,6 +58,18 @@ every screen is known to work with the patch.
 | --- | --- | --- |
 | `button_style` | the gamepad prompts: `playstation`, `xbox`, `steamdeck`, `switch` | `playstation` |
 | `text_size` | the text windows and menus: `grande` (large), `medio` (medium), `pequeno` (small) | `medio` |
+
+## Improvements
+
+OpenDash's changes to how the game plays (F1, the setup screen). In co-op the host's choice counts.
+
+| Key | Values | Default |
+| --- | --- | --- |
+| `improvements` | `0`: none of the ones below, the game plays as the original; `1`: the ones turned on | `1` |
+| `moving_fire` | `1`: with the fire button held, running, turning or stopping does not interrupt the shots | `1` |
+| `shot_cancel` | `1`: a tap forward cuts the end of the shot's animation, as in the original (which always has it, so it only counts with `moving_fire=1`) | `1` |
+| `steady_lock_on` | `1`: no new lock-on through walls, and a hit does not break the lock | `1` |
+| `quick_exits` | `1`: areas are left with a short fade, without the original's wipe | `1` |
 | `quick_door_exits` | `1`: doors leave by the quick exit, without the original's wipe and fades | `0` |
 
 ## Controls

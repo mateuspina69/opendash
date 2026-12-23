@@ -8,8 +8,8 @@
 #include "game/actor_pools.hpp"
 #include "game/angles.hpp"
 #include "game/hit_list.hpp"
+#include "game/improvements.hpp"
 #include "game/lock_on_targets.hpp"
-#include "game/modern_play.hpp"
 #include "game/player/player_state.hpp"
 #include "game/player/player_weapons.hpp"
 #include "game/player/remote_player.hpp"
@@ -66,7 +66,7 @@ bool aimPoint(float out[3]) {
     return found;
 }
 
-bool freeAimOn() { return g_ray.on && modernPlay() && player().lockedActor == nullptr; }
+bool freeAimOn() { return g_ray.on && improvements().freeAim && player().lockedActor == nullptr; }
 
 // another machine's player (a session): the angles their shot just fired left with (taken by its first aim, once), and
 // the point their crosshair is on now (what a held beam follows)

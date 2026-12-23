@@ -12,8 +12,8 @@
 #include "game/global_class_types.hpp"
 #include "game/hit_effects.hpp"
 #include "game/hit_list.hpp"
+#include "game/improvements.hpp"
 #include "game/modern_aim.hpp"
-#include "game/modern_play.hpp"
 #include "game/player/player_state.hpp"
 #include "game/player/player_weapons.hpp"
 #include "game/stage_state.hpp"
@@ -187,7 +187,7 @@ void submitShotCapsule(ShotActor& shot, uint16_t r, uint32_t shape, uint32_t att
 }
 
 void submitShotSweep(ShotActor& shot, bool moved, uint16_t r, uint32_t shape, uint32_t attack) {
-    if (modernPlay() && moved)
+    if (improvements().freeAim && moved)
         submitShotCapsule(shot, r, shape | hitCapsule(3), attack);
     else
         submitShotHit(shot, shape | r, attack);

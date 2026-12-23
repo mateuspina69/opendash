@@ -8,7 +8,7 @@
 #include "game/game_state.hpp"
 #include "game/geometry_scratch.hpp"
 #include "game/hit_list.hpp"
-#include "game/modern_play.hpp"
+#include "game/improvements.hpp"
 #include "game/player/player_state.hpp"
 #include "game/projection.hpp"
 #include "game/projection_state.hpp"
@@ -149,7 +149,7 @@ void selectLockOnTargets(uint32_t count, uint32_t groupMask, const CollisionRoom
                         auto behindWall = [&]() {
                             if (!sightTested) {
                                 sightTested = true;
-                                hidden = room && modernPlay() && wallBetween(*room, s.point);
+                                hidden = room && improvements().steadyLockOn && wallBetween(*room, s.point);
                             }
                             return hidden;
                         };
@@ -189,7 +189,7 @@ void selectLockOnTargets(uint32_t count, uint32_t groupMask, const CollisionRoom
                     } else {
                         // OpenDash (modern aim): a locked target holds only within the reach a new one is taken in
                         // (the exe holds it at any distance, off the screen too)
-                        if (slot == p.lockTarget && (!modernPlay() || d < kReachDistanceSq)) {
+                        if (slot == p.lockTarget && (!improvements().steadyLockOn || d < kReachDistanceSq)) {
                             e.box->result |= kHitLockedTarget;
                             if (onScreen() && d < minVis) {
                                 minVis = d;
@@ -229,7 +229,7 @@ void selectLockOnTargets(uint32_t count, uint32_t groupMask, const CollisionRoom
             p.lockAimPoint = s.nearestInReach;
             p.lockHeldTicks = 0;
         } else if (const ActorRef<ActorHeader> t = p.lockedActor;
-                   modernPlay() && t && (actorLayoutOf(*t).flags & kActorLive) &&
+                   improvements().steadyLockOn && t && (actorLayoutOf(*t).flags & kActorLive) &&
                    actorLayoutOf(*t).slot == remembered && p.lockHeldTicks < kLockHoldTicks &&
                    inReach(actorLayoutOf(*t))) {
             // OpenDash (modern aim, not the exe): a locked target that is alive but submitted no lock-on point this
