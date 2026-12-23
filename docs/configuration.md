@@ -20,6 +20,7 @@ game's options write back the settings changed in them.
 | `lang_dir` | the folder of the language packs (one subfolder per language code) | `lang/` next to `opendash.exe` |
 | `subtitles` | `1`: subtitles for the voiced lines with no text window, from the language pack; `0`: none | `1` |
 | `subtitles_direct` | `1`: with voices in another language than the text, the subtitles translate what is spoken (where the pack has it); `0`: the script | `1` |
+| `ps1_music` | PC version with `disc` set: `1` the PS1 disc's music in place of the PC version's recordings (the staff roll's song: `credits_music`) | `0` |
 | `extended_music` | PC version: `1` the dat folder's music; `0` the originals from a `musicas-originais` folder next to `dat` | `1` |
 | `credits_music` | the staff roll's song: `jp` (the PC version's) or `us` | `jp` |
 | `haptics` | **experimental:** a DualSense's actuators' strength, 0 (off) to 2 | `0` |

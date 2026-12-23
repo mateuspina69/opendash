@@ -99,6 +99,7 @@ Config configFromValues(const std::map<std::string, std::string>& values) {
         if (key == "texture_dump") cfg.textureDump = pathValue(value);
         if (key == "coop_gate") cfg.coopGate = trim(value);
         if (key == "extended_music") cfg.extendedMusic = trim(value) != "0";
+        if (key == "ps1_music") cfg.ps1Music = trim(value) != "0";
         if (key == "credits_music") cfg.creditsMusicUs = trim(value) == "us";
         if (key == "button_style") {
             const std::string v = trim(value);

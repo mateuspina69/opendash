@@ -53,5 +53,8 @@ struct GameFile {
 GameFile pcGameFile(std::string name, std::span<const uint8_t> dat);
 // A PS1 disc file's parts (engine/ps1_container); throws std::runtime_error on a malformed block.
 GameFile ps1GameFile(std::string name, std::span<const uint8_t> bin);
+// The music of a PC file as the PS1 disc's same file plays it: one part per music part of `pc`, in order. No part when
+// the two do not hold the same number (another version's file).
+std::vector<FilePart> ps1MusicFor(const GameFile& pc, const GameFile& ps1);
 
 } // namespace od

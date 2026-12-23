@@ -361,20 +361,20 @@ void Ps1DataSource::makeTables() {
     }
 }
 
-std::string Ps1DataSource::discPath(const std::string& name) const {
-    if (isPs1MenuFile(name)) return disc_->find("COMMON/SUBSCN.BIN") ? "COMMON/SUBSCN.BIN" : "";
-    if (isPs1MapFile(name)) return disc_->find("COMMON/SUBMAP.BIN") ? "COMMON/SUBMAP.BIN" : "";
+std::string ps1GameFilePath(const DiscImage& disc, const std::string& name) {
+    if (isPs1MenuFile(name)) return disc.find("COMMON/SUBSCN.BIN") ? "COMMON/SUBSCN.BIN" : "";
+    if (isPs1MapFile(name)) return disc.find("COMMON/SUBMAP.BIN") ? "COMMON/SUBMAP.BIN" : "";
     std::string stem = upper(name);
     if (const size_t dot = stem.rfind('.'); dot != std::string::npos) stem.resize(dot);
     for (const char* dir : {"DAT/", "COMMON/"})
-        if (const DiscFile* f = disc_->find(dir + stem + ".BIN")) return f->path;
+        if (const DiscFile* f = disc.find(dir + stem + ".BIN")) return f->path;
     return {};
 }
 
-bool Ps1DataSource::hasFile(const std::string& name) const { return !name.empty() && !discPath(name).empty(); }
+bool Ps1DataSource::hasFile(const std::string& name) const { return !name.empty() && !ps1GameFilePath(*disc_, name).empty(); }
 
 GameFile Ps1DataSource::gameFile(const std::string& name) const {
-    const std::string path = discPath(name);
+    const std::string path = ps1GameFilePath(*disc_, name);
     if (path.empty()) throw DataSourceError("data source (PS1): no game file " + name + " on the disc");
     {
         std::lock_guard lock(lock_);

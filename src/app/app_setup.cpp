@@ -413,7 +413,8 @@ int App::init() {
             SDL_Log("data: the PS1 disc %s", cfg.disc.string().c_str());
         } else {
             data = std::make_unique<od::PcDataSource>(cfg.datDir, cfg.exePath);
-            od::music_choice::configure(cfg.extendedMusic, cfg.datDir.parent_path() / "musicas-originais");
+            od::music_choice::configure({cfg.extendedMusic, cfg.datDir.parent_path() / "musicas-originais", cfg.ps1Music,
+                                         playerView.disc});
         }
         od::bindDataSource(data.get());
         setButtonStyle(cfg.buttonStyle); // the gamepad prompts' style (app/ui/prompts)
@@ -741,17 +742,21 @@ int App::init() {
         h.creditsStart = [] { od::port::creditsViewStart(); };
         h.creditsTick = [](bool skip) { return od::port::creditsViewTick(skip); };
         h.extrasMusic = [](bool on) {
-            static std::unique_ptr<od::GameFile> file;
+            static std::unique_ptr<od::GameFile> file, chosen;
             od::port::stopMusicChannel(0);
             od::port::unloadMp3Slot(3);
             if (!on) {
                 file.reset();
+                chosen.reset();
                 od::port::soundPlayMusicIfIdle(0);
                 return;
             }
             try {
                 file = std::make_unique<od::GameFile>(od::dataSource().gameFile("ST04T.DAT"));
-                for (const od::FilePart& part : file->parts)
+                chosen = std::make_unique<od::GameFile>();
+                const bool ps1 = od::music_choice::ps1(); // (the extended one else, whatever extended_music says)
+                for (const od::FilePart& part :
+                     (ps1 ? od::music_choice::musicOf("ST04T.DAT", *file, *chosen) : *file).parts)
                     if (part.kind == od::FilePart::Kind::Mp3Music || part.kind == od::FilePart::Kind::Ps1Music) {
                         od::port::loadMp3Slot(std::span<const uint8_t>(part.bytes), 3, part.arg);
                         od::port::musicChannelStart(0, 3);
@@ -866,7 +871,8 @@ int App::init() {
             static const char* const kNames[3] = {"grande", "medio", "pequeno"};
             od::saveConfigValue("text_size", kNames[playerView.textSize]);
         };
-        if (od::music_choice::available()) { // the music row (app/music_choice): only with the originals' folder
+        // the music row (app/music_choice): only with the originals' folder, and not over the PS1 disc's music
+        if (od::music_choice::available() && !od::music_choice::ps1()) {
             h.music = [] { return od::music_choice::extended() ? 1 : 0; };
             h.setMusic = [](int m) {
                 od::music_choice::setExtended(m == 1);

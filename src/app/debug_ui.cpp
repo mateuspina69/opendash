@@ -538,7 +538,16 @@ void App::drawDebugMenu() {
                     od::saveConfigValue("haptics", std::to_string(playerView.hapticGain));
                 ImGui::SameLine();
                 ImGui::TextDisabled(playerView.mixer->hasHaptics() ? "(controle no cabo)" : "(sem DualSense no cabo)");
-                if (od::music_choice::available()) { // app/music_choice: takes effect at the next music load
+                if (od::music_choice::ps1Available()) { // app/music_choice: takes effect at the next music load
+                    bool ps1 = od::music_choice::ps1();
+                    if (ImGui::Checkbox("músicas do PS1 (do disco)", &ps1)) {
+                        od::music_choice::setPs1(ps1);
+                        od::saveConfigValue("ps1_music", ps1 ? "1" : "0");
+                    }
+                    ImGui::SameLine();
+                    ImGui::TextDisabled("(vale ao entrar na próxima área)");
+                }
+                if (od::music_choice::available() && !od::music_choice::ps1()) {
                     bool ext = od::music_choice::extended();
                     if (ImGui::Checkbox("músicas estendidas", &ext)) {
                         od::music_choice::setExtended(ext);

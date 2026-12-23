@@ -336,12 +336,19 @@ private:
                    "(AI translation, where the pack has one) instead of repeating the script.",
                    true));
         {
+            Setting& s = add(toggle("ps1_music", "PS1 music",
+                                    "PC version: the music of the PS1 disc image, played by its own instruments, in "
+                                    "place of the PC version's recordings. The staff roll's song has its own setting.",
+                                    false, "The PS1 disc's music.", "The PC version's music."));
+            s.shown = [this] { return get("data") != "disc" && (!at("disc").value.empty() || envWins(at("disc"))); };
+        }
+        {
             Setting& s = add(toggle("extended_music", "Extended music",
                                     "PC version: the music of the dat folder (the extended versions of this install), "
                                     "or the original tracks from a 'musicas-originais' folder next to dat, when it "
                                     "has them.",
                                     true, "The dat folder's music.", "The originals, from musicas-originais."));
-            s.shown = isPc;
+            s.shown = [this] { return get("data") != "disc" && get("ps1_music") != "1"; };
         }
         {
             Setting& s = add(choice("credits_music", "Credits song", "The staff roll's song.",
@@ -549,7 +556,7 @@ private:
         tabs_ = {{"Game data", {}},
                  {"Language & sound",
                   {idx("lang"), idx("voice_lang"), idx("subtitles"), idx("subtitles_direct"),
-                   idx("extended_music"), idx("credits_music"), idx("haptics")}},
+                   idx("ps1_music"), idx("extended_music"), idx("credits_music"), idx("haptics")}},
                  {"Display",
                   {idx("display"), idx("window"), idx("fullscreen_mode"), idx("aa"), idx("aa_quality"), idx("vsync"),
                    idx("ray_tracing")}},

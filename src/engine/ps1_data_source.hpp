@@ -32,6 +32,9 @@
 
 namespace od {
 
+// where the disc holds a game file ("ST4B.DAT"); "" when it has no such file
+std::string ps1GameFilePath(const DiscImage& disc, const std::string& name);
+
 class Ps1DataSource final : public DataSource {
 public:
     static constexpr uint32_t kRoutineTag = 0x40000000u;  // | RoutineId
@@ -90,7 +93,6 @@ private:
     };
     mutable std::string lastTableKey_; // the last table a read started (the trace's context)
 
-    std::string discPath(const std::string& name) const; // "" when the disc has no such file
     size_t addPart(std::string file, uint32_t base, std::vector<uint8_t> data) const;
     const std::vector<size_t>& partsOf(const std::string& file) const; // the file's type-1 blocks, loaded on first use
     // the part holding [address, address + n): `near` first, then near's file's other blocks, then SLUS_011.40

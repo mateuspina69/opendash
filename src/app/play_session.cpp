@@ -1156,7 +1156,8 @@ void PlayerView::setupHooks() {
                     SDL_Log("staff roll: %s: %s", pc.string().c_str(), e.what());
                 }
             }
-            for (const od::FilePart& part : staffFile->parts)
+            staffMusicFile = std::make_unique<od::GameFile>();
+            for (const od::FilePart& part : od::music_choice::musicOf("STAFF.DAT", *staffFile, *staffMusicFile).parts)
                 if (part.kind == od::FilePart::Kind::Mp3Music || part.kind == od::FilePart::Kind::Ps1Music) {
                     od::port::loadMp3Slot(part.bytes, 0, part.arg);
                     return;
@@ -1203,10 +1204,12 @@ void PlayerView::setupHooks() {
                 SDL_Log("credits: %s: %s", pc.string().c_str(), e.what());
             }
         }
-        if (song.empty() && staffFile)
-            for (const od::FilePart& part : staffFile->parts)
+        if (song.empty() && staffFile) {
+            staffMusicFile = std::make_unique<od::GameFile>();
+            for (const od::FilePart& part : od::music_choice::musicOf("STAFF.DAT", *staffFile, *staffMusicFile).parts)
                 if ((part.kind == od::FilePart::Kind::Mp3Music || part.kind == od::FilePart::Kind::Ps1Music) && song.empty())
                     song = part.bytes, loop = part.arg;
+        }
         creditsSong = mp3Seconds(song);
         SDL_Log("credits: the song is %.1f s", creditsSong);
         od::port::stopMusicChannel(0);
@@ -1967,6 +1970,10 @@ void PlayerView::processDatQueue() {
             od::GameFile f = od::dataSource().gameFile(name);
             bool vramSeg = false;
             uint32_t mp3 = 0;
+            od::GameFile chosen; // the music chosen in place of the file's (app/music_choice)
+            for (const od::FilePart& sg : od::music_choice::musicOf(name, f, chosen).parts)
+                if (sg.kind == od::FilePart::Kind::Mp3Music || sg.kind == od::FilePart::Kind::Ps1Music)
+                    od::port::loadMp3Slot(sg.bytes, mp3++, sg.arg);
             for (const od::FilePart& sg : f.parts) {
                 const std::span<const uint8_t> d(sg.bytes);
                 if (sg.kind == od::FilePart::Kind::Models) {
@@ -1987,8 +1994,6 @@ void PlayerView::processDatQueue() {
                     vramSeg = true;
                 } else if (sg.kind == od::FilePart::Kind::WavSfxBank) { // 0x40ed0e: Maybe_LoadSfxBank 0x5d5010(data, size, TOC arg, extra)
                     od::lang_sfx::load(voicePack.get(), name, d, sg.arg, sg.extra);
-                } else if (sg.kind == od::FilePart::Kind::Mp3Music || sg.kind == od::FilePart::Kind::Ps1Music) {
-                    od::port::loadMp3Slot(d, mp3++, sg.arg);
                 }
             }
             if (vramSeg && od::port::gameState().gameMode() == od::port::GameMode::StatusMenu) { // a page DAT of the

@@ -19,6 +19,7 @@ struct Config {
                                    // the disc image (engine/ps1_data_source)
     std::string coopGate = "wait"; // coop_gate= wait|teleport: how a session's players come to a story gate
     bool extendedMusic = true;     // extended_music= 0|1: dat_dir's music; 0 = the originals' (app/music_choice)
+    bool ps1Music = false;         // ps1_music= 0|1: the PS1 disc's music with the PC data (app/music_choice)
     bool creditsMusicUs = false;   // credits_music= jp|us: the staff roll's song (default the Japanese PC one)
     int buttonStyle = 0;           // button_style= playstation|xbox|steamdeck|switch: the gamepad prompts' style (OpenDash, Herbert)
     int textSize = 1;              // text_size= grande|medio|pequeno (large|medium|small): the windows and menus text size (default medio)

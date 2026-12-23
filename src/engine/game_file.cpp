@@ -166,4 +166,14 @@ GameFile ps1GameFile(std::string name, std::span<const uint8_t> bin) {
     return f;
 }
 
+std::vector<FilePart> ps1MusicFor(const GameFile& pc, const GameFile& ps1) {
+    using K = FilePart::Kind;
+    std::vector<FilePart> music;
+    for (const FilePart& p : ps1.parts)
+        if (p.kind == K::Ps1Music) music.push_back(p);
+    const auto isMusic = [](const FilePart& p) { return p.kind == K::Mp3Music || p.kind == K::Ps1Music; };
+    if (music.size() != size_t(std::count_if(pc.parts.begin(), pc.parts.end(), isMusic))) music.clear();
+    return music;
+}
+
 } // namespace od
