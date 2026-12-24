@@ -57,9 +57,10 @@ struct Config {
     bool quickDoorExits = false;
     // OpenDash's changes to the game (F1 Jogo "melhorias", game/improvements): improvements= 0|1, off = none of the
     // ones below nor quick_door_exits, whatever their own keys; moving_fire=, shot_cancel=, steady_lock_on=,
-    // quick_exits= 0|1
+    // quick_exits=, dark_dungeons= 0|1
     bool improvements = true;
     bool movingFire = true, shotCancel = true, steadyLockOn = true, quickExits = true;
+    bool darkDungeons = false;
     // dissolve= 0|1 (F1 Visual): the scenery between the camera and the characters in focus (the player, the lock-on
     // target) dissolves around them, Baldur's Gate style
     bool dissolve = true;

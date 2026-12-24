@@ -6,6 +6,7 @@
 //   - steady lock-on: no new target through a wall, a target out of reach let go, a target without a lock-on point
 //     kept a moment (game/lock_on_targets selectLockOnTargets) and kept through a knock-back (game/player/player_update
 //     updateLockOn);
+//   - dark dungeons: the dungeons' rooms get dark with distance, as on the PS1 (app/room_mesh fogFor). Off by default;
 //   - free aim: the shots go to the crosshair's point (game/modern_aim), the fast ones hit along their whole move
 //     (game/shots/shot_common submitShotSweep). Part of the modern controls, with no switch of its own.
 // None of them: the exe's gameplay, which the actor goldens hold (test_actors).
@@ -19,8 +20,9 @@ struct Improvements {
     bool steadyLockOn = true;
     bool quickExits = true;
     bool quickDoorExits = false;
+    bool darkDungeons = false;
     bool freeAim = true;
-    static constexpr Improvements none() { return {false, false, false, false, false, false}; }
+    static constexpr Improvements none() { return {false, false, false, false, false, false, false}; }
 };
 
 const Improvements& improvements();

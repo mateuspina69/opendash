@@ -10,5 +10,6 @@ void applyImprovements(const od::Config& cfg) {
     on.steadyLockOn = cfg.improvements && cfg.steadyLockOn;
     on.quickExits = cfg.improvements && cfg.quickExits;
     on.quickDoorExits = cfg.improvements && cfg.quickDoorExits;
+    on.darkDungeons = cfg.improvements && cfg.darkDungeons;
     od::port::setImprovements(on);
 }

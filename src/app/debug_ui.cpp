@@ -117,6 +117,8 @@ void App::drawDebugMenu() {
                          "Desmarcado: as portas abrem e a cortina de saida do PS1 toca inteira.\n"
                          "Marcado: o fim da saida escurece e a sala seguinte carrega rapido, como nas\n"
                          "outras saidas.");
+                    item("dungeons escuras", "dark_dungeons", cfg.darkDungeons,
+                         "As salas das dungeons escurecem com a distancia, como no PS1.");
                     ImGui::EndDisabled();
                     ImGui::TreePop();
                 }

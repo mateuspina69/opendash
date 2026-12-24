@@ -18,6 +18,7 @@
 #include "engine/texture_pack.hpp"
 #include "game/camera.hpp"
 #include "game/collision.hpp"
+#include "game/improvements.hpp"
 #include "game/player/player_model.hpp"
 #include "game/stage_setup.hpp"
 #include "content/intro/crash_landing_draw.hpp"
@@ -275,21 +276,28 @@ constexpr RoomFog kRoomFog[] = {
     {0x5a, 0x0001, {192, 192, 192}, 0.10f, 0.60f},
     {0x5b, 0x0001, {192, 192, 192}, 0.10f, 0.60f},
 };
+// the PC's records hold the PS1's far colours but ST12's sub-rooms 0 and 6, changed for its D3D fog: the disc's there
+constexpr int kPcFarColourStage = 0x12;
+constexpr float kPs1FarColour = 64.0f / 255.0f;
 } // namespace
 
 od::Fog fogFor(const RoomMesh& mesh, od::FogMode mode, float distance, FogSource source) {
     od::Fog f;
     for (int c = 0; c < 3; ++c) f.color[c] = mesh.clear[c];
-    if (mesh.depthCue && mode == od::FogMode::Classic) {
-        // the PS1's depth cue (the original look only: the remaster has no darkening with distance): IR0 = view depth >> the coordinate shift (SLUS 0x80025b74's mtc2 before each DPCS), the
-        // far colour the game's (the room's record, a script's)
+    const bool dark = od::port::improvements().darkDungeons;
+    if (mesh.depthCue && (dark || (mode == od::FogMode::Classic && !mesh.d3dFog))) {
+        // the PS1's depth cue (the original look with the disc's data, else the improvement darkDungeons: the remaster
+        // has no darkening with distance): IR0 = view depth >> the coordinate shift (SLUS 0x80025b74's mtc2 before each
+        // DPCS), the far colour the game's (the room's record, a script's)
         const od::port::RoomDrawState& d = od::port::roomDraw();
         f.mode = od::FogMode::DepthCue;
         for (int c = 0; c < 3; ++c) f.color[c] = float(d.fogColour[size_t(c)]) / 255.0f;
+        if (mesh.d3dFog && mesh.stage == kPcFarColourStage && (mesh.sub == 0 || mesh.sub == 6))
+            for (float& c : f.color) c = kPs1FarColour;
         f.end = 4096.0f * float(1u << (od::port::stage().coordinateShift & 0x1f));
         return f;
     }
-    if (mesh.depthCue && mode != od::FogMode::Classic) {
+    if (mesh.depthCue && !mesh.d3dFog && mode != od::FogMode::Classic) {
         // remaster: the room's own depth cue stays off (no darkening), but a far colour the game sets apart from the
         // room's (the ST4C boss's fog controller 0x427640 turning it red while its attack runs) shows: the picture
         // takes that hue by view depth as the PS1's cue does, its strength the colour's level, never darker than the
@@ -609,7 +617,7 @@ RoomMesh loadRoom(int stage, int sub) {
         constexpr float kDepthRange = 16384.0f;
         mesh.fogStart = roomParams.fogStart * kDepthRange;
         mesh.fogEnd = roomParams.fogEnd * kDepthRange;
-        mesh.depthCue = !roomParams.d3dFog && roomParams.depthCue;
+        mesh.depthCue = roomParams.depthCue;
         mesh.d3dFog = roomParams.d3dFog;
         SDL_Log("ST%02X_%d: fog %.0f..%.0f colour %u %u %u", stage, sub < 0 ? 0 : sub, mesh.fogStart, mesh.fogEnd,
                 roomParams.fogColour[0], roomParams.fogColour[1], roomParams.fogColour[2]);

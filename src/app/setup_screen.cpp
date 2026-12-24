@@ -504,6 +504,9 @@ private:
         improvement(toggle("quick_door_exits", "Quick door exits",
                            "Doors leave the room as quickly as the other exits, without the original's wipe and fades.",
                            false));
+        improvement(toggle("dark_dungeons", "Dark dungeons",
+                           "The dungeons' rooms get dark with distance, as on the PS1. In co-op each player chooses.",
+                           false));
         {
             Setting s;
             s.key = "keys", s.label = "Controls", s.kind = Kind::Bindings;
@@ -566,7 +569,7 @@ private:
                  {"Game", {idx("button_style"), idx("text_size"), idx("keys")}},
                  {"Improvements",
                   {idx("improvements"), idx("moving_fire"), idx("shot_cancel"), idx("steady_lock_on"),
-                   idx("quick_exits"), idx("quick_door_exits")}},
+                   idx("quick_exits"), idx("quick_door_exits"), idx("dark_dungeons")}},
                  {"Co-op",
                   {idx("net"), idx("net_join"), idx("net_port"), idx("net_name"), idx("net_key"), idx("coop_gate")}},
                  {"Files",

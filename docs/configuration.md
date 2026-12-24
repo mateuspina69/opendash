@@ -72,6 +72,7 @@ OpenDash's changes to how the game plays (F1, the setup screen). In co-op the ho
 | `steady_lock_on` | `1`: no new lock-on through walls, and a hit does not break the lock | `1` |
 | `quick_exits` | `1`: areas are left with a short fade, without the original's wipe | `1` |
 | `quick_door_exits` | `1`: doors leave by the quick exit, without the original's wipe and fades | `0` |
+| `dark_dungeons` | `1`: the dungeons' rooms get dark with distance, as on the PS1 (in co-op, each player's own choice) | `0` |
 
 ## Controls
 
