@@ -30167,7 +30167,7 @@ static constexpr Ps1LabelTable kPs1LabelTables[] = {
     {TableId::EndScriptsScript75Steps, 0x0, 6948, false, 0},
     {TableId::EndScriptsSt5cSpawns, 0x0, 6894, false, 0},
     {TableId::EndScriptsTakeoffSprites, 0x0, 12914, false, 0},
-    {TableId::EndScriptsStaffDecor, 0x0, 12913, false, 0},
+    {TableId::EndScriptsStaffDecor, 0x0, 12913, true, 0},
     {TableId::EndScriptsStaffPages, 0x0, 9879, true, 0},
     {TableId::EndScriptsStaffRollCamera, 0x0, 9858, false, 0},
     {TableId::EndScriptsStaffRollSteps, 0x0, 9859, false, 0},
