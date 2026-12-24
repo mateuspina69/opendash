@@ -879,6 +879,9 @@ int App::init() {
                 od::saveConfigValue("extended_music", m == 1 ? "1" : "0");
             };
         }
+        // the improvements' row (app/game_improvements): each line's switch
+        h.improvement = [&](od::port::ImprovementLine line) { return improvementSwitch(cfg, line); };
+        h.setImprovement = [&](od::port::ImprovementLine line, bool on) { setImprovementSwitch(cfg, line, on); };
         h.rumble = [&] {
             if (!pad) return false;
             return SDL_GetBooleanProperty(SDL_GetGamepadProperties(pad), SDL_PROP_GAMEPAD_CAP_RUMBLE_BOOLEAN, false);

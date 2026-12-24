@@ -41,6 +41,9 @@ row.6.50c0=返回
 opt.6000=手柄
 opt.6030=键盘
 opt.6060=鼠标
+opt.d000=手柄
+opt.d030=键盘
+opt.d060=鼠标
 opt.6090=反转
 opt.60c0=标准
 opt.7000=洛克克星炮
@@ -191,6 +194,23 @@ help.gallery=观看已安装的图片
 # OpenDash: a linha Extras (as opções do título)
 row.6.fffa=特典
 help.extras=制作人员名单、画廊等
+# OpenDash: the improvements row and its window (game/status_options)
+row.6.fffb=改进
+help.improvements=选择OpenDash对游戏的改动
+improvement.0=启用改进
+improvement.1=移动中射击
+improvement.2=取消射击动作
+improvement.3=稳定锁定
+improvement.4=快速离开区域
+improvement.5=快速过门
+improvement.6=昏暗地牢
+improvement.help.0=关闭后与原版相同。 联机时以主机的选择为准。
+improvement.help.1=按住射击键时，移动或转身 不会打断射击。
+improvement.help.2=向前轻推可缩短射击动作， 与原版相同。
+improvement.help.3=不会隔墙锁定， 受到攻击时也不会丢失目标。
+improvement.help.4=以短暂淡出快速离开区域。
+improvement.help.5=过门与其他出口一样快。
+improvement.help.6=地牢远处会变暗， 与PS1相同。
 # OpenDash: a tela de Peças (abas, selos das barreiras, títulos das caixas)
 equip.head.6=零件列表
 row.5.7060=头盔

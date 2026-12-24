@@ -439,7 +439,7 @@ void frameDraw(int x, int y, int w, int h, int style) {
     }
 }
 
-void rowsDraw(StatusScreen& s, uint32_t table) {
+void rowsDraw(StatusScreen& s, uint32_t table, int chosen) {
     const RowTable tbl(table);
     const size_t c = otOpen(kOtRows);
     otDrawMode(c, kRowMode);
@@ -448,6 +448,7 @@ void rowsDraw(StatusScreen& s, uint32_t table) {
     if (tbl.levelOffset != 0) pc = uint32_t(int32_t(tbl.levelOffset));
     for (uint32_t n = tbl.skipLevels; n != 0 && int8_t(s.level(pc)) > 2; --n) ++pc;
     const int8_t level = int8_t(s.level(pc));
+    if (chosen < 0) chosen = level - int(kFirstChildState);
     for (int i = 0; i < tbl.count; ++i) {
         const RowArt e = tbl.row(size_t(i));
         int x = e.x;
@@ -464,8 +465,8 @@ void rowsDraw(StatusScreen& s, uint32_t table) {
             state = s.cursor == i ? 1 : 0;
             rowNext(i); // the active level's rows: the mouse picks them
         } else {
-            clut = uint16_t((level - int(kFirstChildState) != i) + kChosenClut);
-            state = level - int(kFirstChildState) == i ? 2 : 3;
+            clut = uint16_t((chosen != i) + kChosenClut);
+            state = chosen == i ? 2 : 3;
         }
         labelNext(kLblPageRow, uint16_t(i | state << 8), uint32_t(s.page) << 16 | e.uv);
         otSprite(c, x, y, uint32_t(clut) << 16 | e.uv, int16_t(e.w), int16_t(e.h));
@@ -480,13 +481,13 @@ void rowsDraw(StatusScreen& s, uint32_t table) {
     }
 }
 
-void pageDraw(StatusScreen& s, int k) {
+void pageDraw(StatusScreen& s, int k, int chosen) {
     StatusPageTables& t = statusPageTables();
     const uint32_t rows = t.rows[size_t(k)];
     if (rows != 0) {
         const uint16_t fh = t.frameHeights[size_t(k)];
         if (fh != 0) frameDraw(0x10, 0x20, 0x40, fh, kFrameArrow);
-        rowsDraw(s, rows);
+        rowsDraw(s, rows, chosen);
     }
     const size_t c = otOpen(kOtRows);
     otDrawMode(c, kRowMode);

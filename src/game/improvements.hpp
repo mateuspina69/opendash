@@ -28,6 +28,9 @@ struct Improvements {
     static constexpr Improvements none() { return {false, false, false, false, false, false, false}; }
 };
 
+// the lines of the improvements' lists (the options page, F1): all of them at once, then each one's switch
+enum class ImprovementLine : uint8_t { All, MovingFire, ShotCancel, SteadyLockOn, QuickExits, QuickDoorExits, DarkDungeons, Count };
+
 const Improvements& improvements();
 void setImprovements(const Improvements& on);
 

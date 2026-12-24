@@ -932,10 +932,10 @@ bool VectorUi::label(od::Renderer& r, ui::Canvas& cv, const SP& p, float s, ui::
         }
         const int kind = p.labelArg;
         static const ui::Color kBox[3] = {ui::rgba(0x40, 0x68, 0x60), ui::rgba(0x78, 0x50, 0x60), ui::rgba(0x30, 0x80, 0x48)};
-        static const ui::Color kText[3] = {ui::rgba(0x88, 0x90, 0x98), ui::rgba(0xa0, 0x88, 0x88), ui::rgba(0xf0, 0xf0, 0xe8)};
+        static const ui::Color kText[3] = {ui::rgba(0x88, 0x90, 0x98), ui::rgba(0xf0, 0xe0, 0xe0), ui::rgba(0xf0, 0xf0, 0xe8)};
         // the box inside its sprite: 1 px in at the sides, 2 at the top, 1 at the bottom (the rows keep their gaps)
         cv.rectFilled(P(x + 1.0f, y + 2.0f), P(x + w - 1.0f, y + h - 1.0f), kBox[kind]);
-        caption(kind == 2 ? bold_ : regular_, *t, x + w * 0.5f, y + 2.0f + (h - 3.0f) * 0.5f, std::min(7.5f, h * 0.55f),
+        caption(kind == 0 ? regular_ : bold_, *t, x + w * 0.5f, y + 2.0f + (h - 3.0f) * 0.5f, std::min(7.5f, h * 0.55f),
                 kText[kind], 0.0f, w - 4.0f);
         return true;
     }

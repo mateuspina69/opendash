@@ -39,6 +39,9 @@ row.6.50c0=Voltar
 opt.6000=Controle
 opt.6030=Teclado
 opt.6060=Mouse
+opt.d000=Controle
+opt.d030=Teclado
+opt.d060=Mouse
 opt.6090=Inverter
 opt.60c0=Normal
 opt.7000=Buster
@@ -181,6 +184,8 @@ help.gallery=Veja as imagens instaladas.
 # OpenDash: a linha Extras (as opções do título)
 row.6.fffa=Extras
 help.extras=Os créditos, a galeria e mais.
+# OpenDash: the improvements row and its window (game/status_options)
+row.6.fffb=Melhorias
 # OpenDash: a janela da Música (os rótulos e os valores)
 musicrow.0=Música
 musicrow.1=Créditos

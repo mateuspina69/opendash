@@ -41,6 +41,9 @@ row.6.50c0=돌아가기
 opt.6000=패드
 opt.6030=키보드
 opt.6060=마우스
+opt.d000=패드
+opt.d030=키보드
+opt.d060=마우스
 opt.6090=리버스
 opt.60c0=노멀
 opt.7000=록 버스터
@@ -191,6 +194,23 @@ help.gallery=설치된 이미지를 봅니다
 # OpenDash: a linha Extras (as opções do título)
 row.6.fffa=엑스트라
 help.extras=크레디트, 갤러리 등
+# OpenDash: the improvements row and its window (game/status_options)
+row.6.fffb=개선
+help.improvements=OpenDash의 게임 변경 사항을 고릅니다
+improvement.0=개선 사용
+improvement.1=움직이며 쏘기
+improvement.2=사격 동작 취소
+improvement.3=안정된 록온
+improvement.4=빠른 지역 이동
+improvement.5=빠른 문 이동
+improvement.6=어두운 던전
+improvement.help.0=끄면 원작과 같게 움직입니다. 협동에서는 호스트의 선택을 따릅니다.
+improvement.help.1=사격 버튼을 누르고 있으면 움직여도 사격이 끊기지 않습니다.
+improvement.help.2=앞으로 살짝 움직이면 다음 사격이 빨라집니다. 원작과 같습니다.
+improvement.help.3=벽 너머는 록온하지 않고 맞아도 풀리지 않습니다.
+improvement.help.4=지역을 짧은 암전으로 빠르게 이동합니다.
+improvement.help.5=문도 다른 출구처럼 빠르게 이동합니다.
+improvement.help.6=PS1처럼 던전의 먼 곳이 어두워집니다.
 # OpenDash: a tela de Peças (abas, selos das barreiras, títulos das caixas)
 equip.head.6=파츠 목록
 row.5.7060=헬멧

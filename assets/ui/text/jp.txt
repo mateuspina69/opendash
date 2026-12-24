@@ -41,6 +41,9 @@ row.6.50c0=もどる
 opt.6000=パッド
 opt.6030=キーボード
 opt.6060=マウス
+opt.d000=パッド
+opt.d030=キーボード
+opt.d060=マウス
 opt.6090=リバース
 opt.60c0=ノーマル
 opt.7000=ロックバスター
@@ -168,6 +171,8 @@ help.gallery=がぞうをみます
 # OpenDash: a linha Extras (as opções do título)
 row.6.fffa=おまけ
 help.extras=スタッフロールやギャラリー
+# OpenDash: the improvements row and its window (game/status_options)
+row.6.fffb=かいりょう
 # OpenDash: a janela da Música (os rótulos e os valores)
 musicrow.0=おんがく
 musicrow.1=エンディング

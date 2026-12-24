@@ -43,7 +43,7 @@ namespace {
 // +1 of the page (the handler table 0x91b7f8; OpenDash's 0xc)
 enum class OptionsState : uint8_t {
     SetUp = 0, Rows = 1, Leave = 2, Keys = 3, Camera = 4, LockOn = 5, Vibration = 6, Furigana = 7, Mono = 8, Volume = 9,
-    Video = 0xa, Defaults = 0xb, Language = 0xc, Music = 0xd, TextSize = 0x10, ButtonStyle = 0x11, Credits = 0x12, Gallery = 0x13, Extras = 0x14, SoundTest = 0x15, // (0xe, 0xf: the groups' rows)
+    Video = 0xa, Defaults = 0xb, Language = 0xc, Music = 0xd, TextSize = 0x10, ButtonStyle = 0x11, Credits = 0x12, Gallery = 0x13, Extras = 0x14, SoundTest = 0x15, Improvements = 0x16, // (0xe, 0xf: the groups' rows)
 };
 constexpr uint8_t kLangState = uint8_t(OptionsState::Language);  // OpenDash: the language row's state
 constexpr uint8_t kMusicState = uint8_t(OptionsState::Music);    // OpenDash: the music row's state (original / extended)
@@ -224,6 +224,38 @@ const char* const kExtrasHelp[3] = {
     "\xe3\x82\xb9\xe3\x82\xbf\xe3\x83\x83\xe3\x83\x95\xe3\x83\xad\xe3\x83\xbc\xe3\x83\xab\xe3\x82\x84\xe3\x82\xae\xe3"
     "\x83\xa3\xe3\x83\xa9\xe3\x83\xaa\xe3\x83\xbc",
     "The credits, the gallery and more.", "Os cr\xc3\xa9" "ditos, a galeria e mais."};
+// the improvements row (game/improvements: OpenDash's changes to how the game plays): its window lists their switches
+constexpr uint8_t kImprovementsState = uint8_t(OptionsState::Improvements);
+constexpr uint32_t kImprovementsCaptionUv = 0xfffb;
+constexpr int kImprovementLines = int(ImprovementLine::Count);
+const char* const kImprovementsCaption[3] = {"\xe3\x81\x8b\xe3\x81\x84\xe3\x82\x8a\xe3\x82\x87\xe3\x81\x86", "Tweaks", "Melhorias"};
+const char* const kImprovementsHelp[3] = {"\xe3\x82\xb2\xe3\x83\xbc\xe3\x83\xa0\xe3\x81\xae\xe3\x81\x86\xe3\x81\x94\xe3\x81\x8d\xe3\x81\xae\xe3\x81\x8b\xe3\x81\x84\xe3\x82\x8a\xe3\x82\x87\xe3\x81\x86\xe3\x82\x92\xe3\x81\x88\xe3\x82\x89\xe3\x81\xb3\xe3\x81\xbe\xe3\x81\x99", "What OpenDash changes in the game.",
+                                          "O que o OpenDash muda no jogo."};
+const char* const kImprovementName[3][kImprovementLines] = {
+    {"\xe3\x81\x8b\xe3\x81\x84\xe3\x82\x8a\xe3\x82\x87\xe3\x81\x86", "\xe3\x81\x86\xe3\x81\x94\xe3\x81\x8d\xe3\x81\xaa\xe3\x81\x8c\xe3\x82\x89\xe3\x81\x86\xe3\x81\xa4", "\xe3\x81\x86\xe3\x81\xa4\xe3\x83\xa2\xe3\x83\xbc\xe3\x82\xb7\xe3\x83\xa7\xe3\x83\xb3\xe3\x81\xae\xe3\x82\xad\xe3\x83\xa3\xe3\x83\xb3\xe3\x82\xbb\xe3\x83\xab", "\xe3\x83\xad\xe3\x83\x83\xe3\x82\xaf\xe3\x82\xaa\xe3\x83\xb3\xe3\x82\x92\xe3\x81\x9f\xe3\x82\x82\xe3\x81\xa4", "\xe3\x82\xa8\xe3\x83\xaa\xe3\x82\xa2\xe3\x81\xae\xe3\x81\xaf\xe3\x82\x84\xe3\x81\x84\xe3\x81\x84\xe3\x81\xa9\xe3\x81\x86",
+     "\xe3\x83\x89\xe3\x82\xa2\xe3\x81\xae\xe3\x81\xaf\xe3\x82\x84\xe3\x81\x84\xe3\x81\x84\xe3\x81\xa9\xe3\x81\x86", "\xe3\x81\x8f\xe3\x82\x89\xe3\x81\x84\xe3\x83\x80\xe3\x83\xb3\xe3\x82\xb8\xe3\x83\xa7\xe3\x83\xb3"},
+    {"Improvements", "Fire on the move", "Shot animation cancel", "Steady lock-on", "Quick area exits",
+     "Quick door exits", "Dark dungeons"},
+    {"Melhorias ligadas", "Atirar andando", "Cancelar anima\xc3\xa7\xc3\xa3o do tiro", "Mira travada firme", "Sa\xc3\xad" "da r\xc3\xa1pida das \xc3\xa1reas",
+     "Sa\xc3\xad" "da r\xc3\xa1pida nas portas", "Dungeons escuras"}};
+const char* const kImprovementHelp[3][kImprovementLines] = {
+    {"\xe3\x81\xaa\xe3\x81\x97\xe3\x81\xab\xe3\x81\x99\xe3\x82\x8b\xe3\x81\xa8 \xe3\x82\xaa\xe3\x83\xaa\xe3\x82\xb8\xe3\x83\x8a\xe3\x83\xab\xe3\x81\xa8\xe3\x81\x8a\xe3\x81\xaa\xe3\x81\x98\xe3\x81\x86\xe3\x81\x94\xe3\x81\x8d\xe3\x81\xab\xe3\x81\xaa\xe3\x82\x8a\xe3\x81\xbe\xe3\x81\x99", "\xe3\x83\x9c\xe3\x82\xbf\xe3\x83\xb3\xe3\x82\x92\xe3\x81\x8a\xe3\x81\x97\xe3\x81\xa6\xe3\x81\x84\xe3\x82\x8b\xe3\x81\x82\xe3\x81\x84\xe3\x81\xa0 \xe3\x81\x86\xe3\x81\x94\xe3\x81\x84\xe3\x81\xa6\xe3\x82\x82 \xe3\x81\x86\xe3\x81\xa1\xe3\x81\xa4\xe3\x81\xa5\xe3\x81\x91\xe3\x81\xbe\xe3\x81\x99",
+     "\xe3\x81\xbe\xe3\x81\x88\xe3\x81\xab\xe3\x81\x99\xe3\x81\x93\xe3\x81\x97\xe3\x81\x86\xe3\x81\x94\xe3\x81\x8f\xe3\x81\xa8 \xe3\x81\xa4\xe3\x81\x8e\xe3\x81\xae\xe3\x82\xb7\xe3\x83\xa7\xe3\x83\x83\xe3\x83\x88\xe3\x81\x8c\xe3\x81\xaf\xe3\x82\x84\xe3\x81\x8f\xe3\x81\xa7\xe3\x81\xbe\xe3\x81\x99", "\xe3\x81\x8b\xe3\x81\xb9\xe3\x81\xae\xe3\x82\x80\xe3\x81\x93\xe3\x81\x86\xe3\x82\x92\xe3\x83\xad\xe3\x83\x83\xe3\x82\xaf\xe3\x81\x9b\xe3\x81\x9a \xe3\x83\x80\xe3\x83\xa1\xe3\x83\xbc\xe3\x82\xb8\xe3\x82\x92\xe3\x81\x86\xe3\x81\x91\xe3\x81\xa6\xe3\x82\x82\xe3\x81\xaf\xe3\x81\x9a\xe3\x82\x8c\xe3\x81\xbe\xe3\x81\x9b\xe3\x82\x93",
+     "\xe3\x82\xa8\xe3\x83\xaa\xe3\x82\xa2\xe3\x81\xae\xe3\x81\x84\xe3\x81\xa9\xe3\x81\x86\xe3\x81\x8c \xe3\x81\xaf\xe3\x82\x84\xe3\x81\x8f\xe3\x81\xaa\xe3\x82\x8a\xe3\x81\xbe\xe3\x81\x99", "\xe3\x83\x89\xe3\x82\xa2\xe3\x81\xae\xe3\x81\x84\xe3\x81\xa9\xe3\x81\x86\xe3\x82\x82 \xe3\x81\xaf\xe3\x82\x84\xe3\x81\x8f\xe3\x81\xaa\xe3\x82\x8a\xe3\x81\xbe\xe3\x81\x99", "\xe3\x83\x80\xe3\x83\xb3\xe3\x82\xb8\xe3\x83\xa7\xe3\x83\xb3\xe3\x81\xae\xe3\x81\xa8\xe3\x81\x8a\xe3\x81\x8f\xe3\x81\x8c \xe3\x81\x8f\xe3\x82\x89\xe3\x81\x8f\xe3\x81\xaa\xe3\x82\x8a\xe3\x81\xbe\xe3\x81\x99"},
+    {"Off: the game plays as the original, with none of the ones below. In co-op the host's choice counts.",
+     "With the fire button held, running, turning or stopping does not interrupt the shots.",
+     "A tap forward cuts the end of the shot's animation and the next shot comes sooner, as in the original.",
+     "The lock-on takes no target through a wall and stays on its target when Mega Man is hit.",
+     "Areas are left with a short fade, without the original's wipe.",
+     "Doors leave the room as quickly as the other exits.",
+     "The dungeons' rooms get dark with distance, as on the PS1."},
+    {"Desligadas: o jogo se comporta como o original, sem nenhuma das de baixo. No co-op vale a escolha do host.",
+     "Com o bot\xc3\xa3o de tiro segurado, andar, virar ou parar n\xc3\xa3o interrompe os tiros.",
+     "Um toque para a frente corta o fim da anima\xc3\xa7\xc3\xa3o do tiro e o pr\xc3\xb3ximo sai antes, como no original.",
+     "A mira n\xc3\xa3o trava atrav\xc3\xa9s de paredes e n\xc3\xa3o se solta quando o Mega Man apanha.",
+     "A troca de \xc3\xa1rea escurece r\xc3\xa1pido, sem a cortina do original.",
+     "As portas trocam de sala t\xc3\xa3o r\xc3\xa1pido quanto as outras sa\xc3\xad" "das.",
+     "As salas das dungeons escurecem com a dist\xc3\xa2ncia, como no PS1."}};
 // the rows the values panel holds (the game's page: its first seven rows have their values on rails)
 constexpr size_t kPanelRows = 7;
 constexpr uint32_t kGalleryCaptionUv = 0xfff9;
@@ -338,6 +370,7 @@ uint32_t textCaptionUv(const OptRow& r) {
     if (r.state == kCreditsState) return kCreditsCaptionUv;
     if (r.state == kGalleryState) return kGalleryCaptionUv;
     if (r.state == kExtrasState) return kExtrasCaptionUv;
+    if (r.state == kImprovementsState) return kImprovementsCaptionUv;
     if (r.state == kGroupState) return kGroupCaptionUv + r.arg;
     return 0;
 }
@@ -351,6 +384,7 @@ const char* groupHelp(const OptRow& r, int lang) {
     if (r.state == kCreditsState) return kCreditsHelp[l];
     if (r.state == kGalleryState) return kGalleryHelp[l];
     if (r.state == kExtrasState) return kExtrasHelp[l];
+    if (r.state == kImprovementsState) return kImprovementsHelp[l];
     return nullptr;
 }
 // the caption text of a text-captioned row in the language (UTF-8; JP: as PC glyphs)
@@ -362,6 +396,7 @@ const char* textCaption(const OptRow& r, int lang) {
     if (r.state == kCreditsState) return kCreditsCaption[l];
     if (r.state == kGalleryState) return kGalleryCaption[l];
     if (r.state == kExtrasState) return kExtrasCaption[l];
+    if (r.state == kImprovementsState) return kImprovementsCaption[l];
     if (r.state == kGroupState) return kGroupCaption[l][std::min<int>(r.arg, 3)];
     if (r.state == uint8_t(OptionsState::Video)) return kGroupCaption[l][int(OptGroup::Video)];
     return "";
@@ -385,6 +420,7 @@ void optLayout() {
     if (gHost.music) gRows.push_back({kMusicState, kNoExeRow});
     exeRow(7); // the screen
     gRows.push_back({kLangState, kNoExeRow});
+    if (gHost.improvement && gHost.setImprovement) gRows.push_back({kImprovementsState, kNoExeRow});
     // (the Extras: the title's own menu row, Herbert -- not a row here)
     exeRow(8); // defaults
     exeRow(9); // close
@@ -397,7 +433,7 @@ void optLayout() {
     root.link = kOptHelp;
     storeCursorEntry(kOpt, root);
     const int8_t* rows = sourceRows();
-    for (uint32_t c = 3; c <= kSoundTestState; ++c) {
+    for (uint32_t c = 3; c <= kImprovementsState; ++c) {
         if (c == kGroupState || c == kGroupBackState) continue; // (never run: optionsRows takes them)
         CursorEntry entry;
         const int source = c >= kLangState || c == uint32_t(OptionsState::Video) ? -1 : rows[c - 3];
@@ -495,6 +531,7 @@ void optLayout() {
                                   : gRows[i].state == kCreditsState     ? std::string("help.credits")
                                   : gRows[i].state == kGalleryState     ? std::string("help.gallery")
                                   : gRows[i].state == kExtrasState      ? std::string("help.extras")
+                                  : gRows[i].state == kImprovementsState ? std::string("help.improvements")
                                                                         : std::string("help.textsize");
             const std::vector<uint16_t> pc = jp ? ownPcWord(k.c_str()) : std::vector<uint16_t>();
             if (!pc.empty()) {
@@ -670,7 +707,7 @@ void optionsValuesDraw(const StatusScreen& s) {
         for (uint32_t m = tbl.skipLevels; m != 0 && int8_t(s.level(pc)) > 2; --m) ++pc;
         const int level = int8_t(s.level(pc));
         const uint16_t state = level < int(kFirstChildState) ? (s.cursor == int(i) ? 1 : 0)
-                               : level - int(kFirstChildState) == int(i) ? 2 : 3;
+                               : gRows[i].state == s.state ? 2 : 3;
         labelNext(kLblPageRow, uint16_t(i | state << 8), uint32_t(StatusPage::Options) << 16 | uv);
         ScreenPrim& t = otPut(c, ScreenPrim::Text);
         // at the caption's box (the other rows' place: the vector UI's bar), the text's place without it
@@ -969,9 +1006,9 @@ void overlayFrame(const StatusScreen& s, int rows, bool icons, int top = 0x48, i
         const size_t c = otOpen(kOtOverlay);
         otDrawMode(c, kOptMode);
         otTile(c, -kWideMargin, 0, kScreenWidth + 2 * kWideMargin, kScreenHeight, 0, kTileSemi);
-        otTile(c, int16_t(boxX), int16_t(top), int16_t(boxW), int16_t(rows * step + 2 * kListPad), 0, kTileSemi);
+        otTile(c, int16_t(boxX), int16_t(top), int16_t(boxW), int16_t(rows * step + 2 * kListPad + extra), 0, kTileSemi);
         otTile(c, -kWideMargin, 0, kScreenWidth + 2 * kWideMargin, kScreenHeight, 0, kTileSemi); // (darker: as the
-        otTile(c, int16_t(boxX), int16_t(top), int16_t(boxW), int16_t(rows * step + 2 * kListPad), 0, kTileSemi); // rest)
+        otTile(c, int16_t(boxX), int16_t(top), int16_t(boxW), int16_t(rows * step + 2 * kListPad + extra), 0, kTileSemi); // rest)
         const int cy = top + kListPad + int8_t(s.step) * step + step / 2;
         otTile(c, int16_t(boxX + 4), int16_t(cy - (step - 2) / 2), int16_t(boxW - 8), int16_t(step - 2), kCursorBarColour,
                kTileSemi);
@@ -1154,6 +1191,71 @@ void optionsDefaults(StatusScreen& s) {
         break;
     }
     s.cursor = int8_t(s.cursorKept);
+}
+// a note under a window's lines: UTF-8 `text` wrapped to `width` px (the PC glyphs in Japanese and the packs in the PC's
+// format, else the pack font), at most `most` lines 0x0e apart from (x, y); how many it drew
+constexpr int kNoteLine = 0x0e;
+int noteDraw(std::string_view text, int lang, int x, int y, int width, int most, uint32_t colour) {
+    static std::vector<std::string> latin;
+    static std::vector<std::vector<uint16_t>> pc;
+    latin.clear();
+    pc.clear();
+    std::vector<std::string_view> words;
+    for (size_t i = 0; i < text.size();) {
+        const size_t j = text.find(' ', i);
+        words.push_back(text.substr(i, j == std::string_view::npos ? std::string_view::npos : j - i));
+        if (j == std::string_view::npos) break;
+        i = j + 1;
+    }
+    if (lang == 0) { // the PC glyphs, 12 px each (a word = up to a space)
+        std::vector<uint16_t> line;
+        for (const std::string_view w : words) {
+            std::vector<uint16_t> g;
+            for (size_t i = 0; i < w.size();) {
+                const auto* u = reinterpret_cast<const unsigned char*>(w.data() + i);
+                uint32_t cp = u[0];
+                size_t n = 1;
+                if ((u[0] & 0xe0) == 0xc0) cp = (u[0] & 0x1fu) << 6 | (u[1] & 0x3fu), n = 2;
+                else if ((u[0] & 0xf0) == 0xe0) cp = (u[0] & 0x0fu) << 12 | (u[1] & 0x3fu) << 6 | (u[2] & 0x3fu), n = 3;
+                i += n;
+                if (const int k = lang::pcGlyphOf(cp); k >= 0) g.push_back(uint16_t(k));
+            }
+            if (!line.empty() && int(line.size() + 1 + g.size()) > width / 12) {
+                pc.push_back(line);
+                line.clear();
+            }
+            if (!line.empty()) line.push_back(0x20);
+            line.insert(line.end(), g.begin(), g.end());
+        }
+        if (!line.empty()) pc.push_back(line);
+        for (auto& l : pc) l.push_back(0);
+    } else { // the pack font's widths
+        auto advance = [](std::string_view w) {
+            int px = 0;
+            for (const uint8_t g : lang::ps1Encode(w)) px += ps1Advance(g);
+            return px;
+        };
+        std::string line;
+        for (const std::string_view w : words) {
+            if (!line.empty() && advance(line + " " + std::string(w)) > width) {
+                latin.push_back(line);
+                line.clear();
+            }
+            if (!line.empty()) line += ' ';
+            line += w;
+        }
+        if (!line.empty()) latin.push_back(line);
+    }
+    const size_t n = std::min<size_t>(size_t(most), lang == 0 ? pc.size() : latin.size());
+    for (size_t k = 0; k < n; ++k) {
+        ScreenPrim& t = otPut(otOpen(kOtOverlay), ScreenPrim::Text);
+        t.x = t.ax = int16_t(x);
+        t.y = int16_t(y + int(k) * kNoteLine);
+        t.colour = colour;
+        if (lang == 0) t.pc = pc[k].data();
+        else t.utf8 = latin[k].c_str();
+    }
+    return int(n);
 }
 // state 0xc (OpenDash): the language row, on the video row's overlay -- the text's language, the voices' (each its own:
 // e.g. Japanese voices with Portuguese text), the subtitles of the voiced lines without a window (on / off) and, with
@@ -1416,71 +1518,10 @@ void optionsLanguage(StatusScreen& s) {
         const LangRow onRow = rows[std::min<int>(int8_t(s.step), lines - 1)];
         if (const char* d = (onRow == LangRow::Text || onRow == LangRow::Version) && gHost.languageDescription
                                 ? gHost.languageDescription(gEditLang[0]) : nullptr) {
-            static std::vector<std::string> latin;
-            static std::vector<std::vector<uint16_t>> pc;
-            latin.clear();
-            pc.clear();
-            const std::string_view text(d);
-            constexpr int kWidth = 0x110, kJpPerLine = kWidth / 12;
-            const int kMaxLines = lines > 4 ? 3 : 4;
-            std::vector<std::string_view> words;
-            for (size_t i = 0; i < text.size();) {
-                const size_t j = text.find(' ', i);
-                words.push_back(text.substr(i, j == std::string_view::npos ? std::string_view::npos : j - i));
-                if (j == std::string_view::npos) break;
-                i = j + 1;
-            }
-            if (lang == 0) { // the PC glyphs, 12 px each (a word = up to a space)
-                std::vector<uint16_t> line;
-                for (const std::string_view w : words) {
-                    std::vector<uint16_t> g;
-                    for (size_t i = 0; i < w.size();) {
-                        const auto* u = reinterpret_cast<const unsigned char*>(w.data() + i);
-                        uint32_t cp = u[0];
-                        size_t n = 1;
-                        if ((u[0] & 0xe0) == 0xc0) cp = (u[0] & 0x1fu) << 6 | (u[1] & 0x3fu), n = 2;
-                        else if ((u[0] & 0xf0) == 0xe0) cp = (u[0] & 0x0fu) << 12 | (u[1] & 0x3fu) << 6 | (u[2] & 0x3fu), n = 3;
-                        i += n;
-                        if (const int k = lang::pcGlyphOf(cp); k >= 0) g.push_back(uint16_t(k));
-                    }
-                    if (!line.empty() && int(line.size() + 1 + g.size()) > kJpPerLine) {
-                        pc.push_back(line);
-                        line.clear();
-                    }
-                    if (!line.empty()) line.push_back(0x20);
-                    line.insert(line.end(), g.begin(), g.end());
-                }
-                if (!line.empty()) pc.push_back(line);
-                for (auto& l : pc) l.push_back(0);
-            } else { // the pack font's widths
-                auto width = [](std::string_view w) {
-                    int px = 0;
-                    for (const uint8_t g : lang::ps1Encode(w)) px += ps1Advance(g);
-                    return px;
-                };
-                std::string line;
-                for (const std::string_view w : words) {
-                    if (!line.empty() && width(line + " " + std::string(w)) > kWidth) {
-                        latin.push_back(line);
-                        line.clear();
-                    }
-                    if (!line.empty()) line += ' ';
-                    line += w;
-                }
-                if (!line.empty()) latin.push_back(line);
-            }
-            const size_t n = std::min<size_t>(kMaxLines, lang == 0 ? pc.size() : latin.size());
-            gLangNoteLines = int(n);
-            for (size_t k = 0; k < n; ++k) {
-                const size_t c = otOpen(kOtOverlay);
-                ScreenPrim& t = otPut(c, ScreenPrim::Text);
-                // (Herbert: a gap between the lines and the note, the note in red -- not read as one more line)
-                t.x = t.ax = kLangBoxX + 0x0c; // (the rows' labels' x)
-                t.y = int16_t(kLangTop + lines * langStep(lines) + 4 + kLangNoteGap + int(k) * 0x0e);
-                t.colour = 0x40407c; // (0xBBGGRR, 0x80 = 1.0: a light red)
-                if (lang == 0) t.pc = pc[k].data();
-                else t.utf8 = latin[k].c_str();
-            }
+            // (Herbert: a gap between the lines and the note, the note in red -- not read as one more line; 0xBBGGRR,
+            // 0x80 = 1.0)
+            gLangNoteLines = noteDraw(d, lang, kLangBoxX + 0x0c, kLangTop + lines * langStep(lines) + 4 + kLangNoteGap, 0x110,
+                                      lines > 4 ? 3 : 4, 0x40407c);
         }
     }
     overlayFrame(s, lines, false, kLangTop, gLangNoteLines * 0x0e + 8 + (gLangNoteLines ? kLangNoteGap : 0),
@@ -1663,6 +1704,85 @@ void optionsCycle(StatusScreen& s, const CycleRow& r) {
 }
 void optionsTextSize(StatusScreen& s) {
     optionsCycle(s, {kTextSizeState, 3, &gHost.textSize, &gHost.setTextSize, "textsize", kTextSizeRow, &kTextSizeValue[0][0]});
+}
+// state 0x16 (OpenDash): the improvements -- a line per switch, the first one all of them; up / down pick the line, left /
+// right or circle turn it over (applied and persisted at once), cross back. What the line does is under the lines. A line
+// that has no effect now (all of them off; the shot's cancel without moving fire, which the exe always has) is dim and
+// does not turn
+void optionsImprovements(StatusScreen& s) {
+    constexpr int kTop = 0x10, kStep = 0x11, kValueX = 0xf0, kNoteLines = 3;
+    constexpr int kNoteY = kTop + 2 * kListPad + kImprovementLines * kStep;
+    const auto on = [](int k) { return gHost.improvement && gHost.improvement(ImprovementLine(k)); };
+    const auto works = [&](int k) {
+        if (k == int(ImprovementLine::All)) return true;
+        return on(int(ImprovementLine::All)) && (k != int(ImprovementLine::ShotCancel) || on(int(ImprovementLine::MovingFire)));
+    };
+    const uint8_t st = s.sub;
+    if (st == uint8_t(RowStep::Enter)) {
+        cursorReset(s);
+        s.sub = uint8_t(RowStep::Cursor);
+        s.step = 0;
+    } else if (st == uint8_t(RowStep::Cursor)) {
+        const uint16_t p = optionsOverlayPointer(s, kImprovementLines) ? uint16_t(0) : uint16_t(menuPadPressed());
+        const int line = std::clamp<int>(int8_t(s.step), 0, kImprovementLines - 1);
+        if (p & (kPadUp | kPadDown)) {
+            soundPlayFlat(UiSound::Cursor);
+            s.step = uint8_t((line + ((p & kPadDown) ? 1 : kImprovementLines - 1)) % kImprovementLines);
+        } else if (p & kPadCross) {
+            soundPlayFlat(UiSound::Cancel);
+            s.sub = uint8_t(RowStep::Back);
+        } else if ((p & (kPadLeft | kPadRight | kPadConfirm)) && works(line) && gHost.setImprovement) {
+            soundPlayFlat((p & kPadConfirm) ? UiSound::Confirm : UiSound::Cursor);
+            gHost.setImprovement(ImprovementLine(line), !on(line));
+        }
+    } else if (st == uint8_t(RowStep::Back)) {
+        levelBack(s, 2);
+        cursorOnRow(s, kImprovementsState);
+    }
+    if (drawing()) {
+        const int lang = gHost.language ? gHost.language() : 0, l = std::clamp(lang, 0, 2);
+        constexpr uint32_t kLit = 0x808080, kUnlit = 0x484848; // (0x80 = 1.0)
+        static const char* const kOnOff[3][2] = {{"\xe3\x81\xaa\xe3\x81\x97", "\xe3\x81\x82\xe3\x82\x8a"}, {"Off", "On"}, {"N\xc3\xa3o", "Sim"}};
+        static std::vector<uint16_t> pc[2 * kImprovementLines]; // (the primitives keep the pointers until the frame is drawn)
+        static std::string values[kImprovementLines];
+        const auto glyphs = [&](std::vector<uint16_t>& to, const char* key, const char* table) {
+            to = ownPcWord(key);
+            if (to.empty()) to = jpGlyphString(table);
+            else to.push_back(0);
+            return to.data();
+        };
+        for (int k = 0; k < kImprovementLines; ++k) {
+            const size_t c = otOpen(kOtOverlay);
+            const std::string nameKey = "improvement." + std::to_string(k);
+            const char* const valueKey = on(k) ? "onoff.1" : "onoff.0";
+            const int16_t y = int16_t(listRowTextY(kTop, kStep, k));
+            // one primitive at a time: the next otPut may move the ones before it
+            ScreenPrim& name = otPut(c, ScreenPrim::Text);
+            name.x = name.ax = kLangBoxX + 0x0c;
+            name.y = y;
+            name.colour = works(k) ? kLit : kUnlit;
+            const char* const ownName = ownWord(nameKey.c_str());
+            if (lang == 0) name.pc = glyphs(pc[k], nameKey.c_str(), kImprovementName[0][k]);
+            else name.utf8 = ownName ? ownName : kImprovementName[l][k];
+            ScreenPrim& value = otPut(c, ScreenPrim::Text);
+            value.x = value.ax = kValueX;
+            value.y = y;
+            value.colour = works(k) && on(k) ? kLit : kUnlit;
+            if (lang == 0) {
+                value.pc = glyphs(pc[kImprovementLines + k], valueKey, kOnOff[0][on(k)]);
+            } else {
+                const char* const ownValue = ownWord(valueKey);
+                values[k] = std::string("< ") + (ownValue ? ownValue : kOnOff[l][on(k)]) + " >";
+                value.utf8 = values[k].c_str();
+            }
+        }
+        const int line = std::clamp<int>(int8_t(s.step), 0, kImprovementLines - 1);
+        const char* own = ownWord(("improvement.help." + std::to_string(line)).c_str());
+        noteDraw(own && (lang != 0 || lang::packGlyphsActive()) ? own : kImprovementHelp[l][line], lang, kLangBoxX + 0x0c, kNoteY,
+                 0x110, kNoteLines, kLit);
+    }
+    overlayFrame(s, kImprovementLines, false, kTop, kNoteLines * kNoteLine + 4, kStep, kLangBoxX, kLangBoxW, true);
+    s.cursor = int8_t(s.cursorKept);
 }
 // state 0x12 (OpenDash, Herbert): the credits -- the staff roll on its own (content/late_game creditsView*), over
 // the page; circle, start or cross cut it short; back on the row when it ends
@@ -1977,6 +2097,7 @@ void optionsPage(StatusScreen& s) {
     case OptionsState::Gallery: optionsGallery(s); break;
     case OptionsState::Extras: optionsExtras(s); break;
     case OptionsState::SoundTest: optionsSoundTest(s); break;
+    case OptionsState::Improvements: optionsImprovements(s); break;
     default: break;
     }
     switch (pad0().typeByte()) {
@@ -1988,7 +2109,10 @@ void optionsPage(StatusScreen& s) {
     }
     if (!gExtrasMode) { // (the Extras from the title: only the backdrop and the list)
         optionsValuesDraw(s);
-        pageDraw(s, kOptionsPage);
+        int chosen = -1; // the row whose window or values are up
+        for (size_t i = 0; i < gRows.size(); ++i)
+            if (gRows[i].state == s.state) chosen = int(i);
+        pageDraw(s, kOptionsPage, chosen);
     }
     s.cursor = int8_t(s.cursorKept);
 }

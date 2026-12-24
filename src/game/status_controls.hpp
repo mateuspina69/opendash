@@ -176,9 +176,10 @@ void frameDraw(int x, int y, int w, int h, int style);
 constexpr int kFrameRinged = 0, kFrameRound = 1, kFrameArrow = 2;
 // exe 0x5e9970(block, table): a level's rows (the cursor's row clut 0x7f13, a row chosen on a deeper level 0x7f50, the
 // others the row's own); the rows slide in while slideIn is set
-void rowsDraw(StatusScreen& s, uint32_t table);
+// chosen: the row a deeper level is in, -1 = the exe's (its state - 3; OpenDash's options page has other rows)
+void rowsDraw(StatusScreen& s, uint32_t table, int chosen = -1);
 // exe 0x5e9b40(block, k): page k's rows (and their frame), its title and its frame
-void pageDraw(StatusScreen& s, int k);
+void pageDraw(StatusScreen& s, int k, int chosen = -1);
 // exe 0x5e9ca0(block, x, y): the lists' scroll bar (tpage 7, clut 0x7f53) in kOtRows
 void statusScrollBarDraw(const StatusScreen& s, int x, int y);
 // exe 0x5ea6d0(x, y, item, dim): the item's icon (16 x 16, tpage 0xd, the art of its kind) in kOtText

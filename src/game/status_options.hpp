@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "game/improvements.hpp"
+
 namespace od::port {
 
 struct StatusScreen;
@@ -77,6 +79,9 @@ struct OptionsHost {
     std::function<void(int)> galleryShow;
     std::function<int()> textSize;
     std::function<void(int)> setTextSize;
+    // OpenDash's improvements row (state 0x16, before "defaults"): a line's switch; a change: apply + persist
+    std::function<bool(ImprovementLine)> improvement;
+    std::function<void(ImprovementLine, bool)> setImprovement;
     std::function<bool()> rumble;           // exe 0x409f80: a pad that can vibrate
     std::function<int()> padPressed;        // exe 0x40a0f0: pad button 1..10 down now, 0 = none
     std::function<int()> keyPressed;        // exe 0x40a090: a nameable key (DirectInput code) down now

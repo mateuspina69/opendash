@@ -14,7 +14,7 @@ const Improvements& improvements() { return g_improvements; }
 void setImprovements(const Improvements& on) { g_improvements = on; }
 
 uint8_t improvementBits(const Improvements& on) {
-    return uint8_t(on.movingFire | on.shotCancel << 1 | on.steadyLockOn << 2 | on.quickExits << 3 |
+    return uint8_t(int(on.movingFire) | on.shotCancel << 1 | on.steadyLockOn << 2 | on.quickExits << 3 |
                    on.quickDoorExits << 4 | on.darkDungeons << 5 | on.freeAim << 6);
 }
 

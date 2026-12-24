@@ -39,6 +39,9 @@ row.6.50c0=Retour
 opt.6000=Manette
 opt.6030=Clavier
 opt.6060=Souris
+opt.d000=Manette
+opt.d030=Clavier
+opt.d060=Souris
 opt.6090=Inversée
 opt.60c0=Normale
 opt.7000=Buster
@@ -198,6 +201,23 @@ help.gallery=Voir les images installées.
 # OpenDash: a linha Extras (as opções do título)
 row.6.fffa=Bonus
 help.extras=Le générique, la galerie et plus.
+# OpenDash: the improvements row and its window (game/status_options)
+row.6.fffb=Améliorations
+help.improvements=Ce qu'OpenDash change dans le jeu.
+improvement.0=Améliorations actives
+improvement.1=Tirer en mouvement
+improvement.2=Couper l'animation de tir
+improvement.3=Visée stable
+improvement.4=Sorties de zone rapides
+improvement.5=Portes rapides
+improvement.6=Donjons sombres
+improvement.help.0=Non : le jeu se comporte comme l'original, sans aucune de celles du dessous. En coop, le choix de l'hôte compte.
+improvement.help.1=Bouton de tir maintenu, courir, tourner ou s'arrêter n'interrompt pas les tirs.
+improvement.help.2=Une impulsion vers l'avant coupe la fin de l'animation et le tir suivant part plus tôt, comme dans l'original.
+improvement.help.3=La visée ne traverse pas les murs et ne lâche pas sa cible quand Mega Man est touché.
+improvement.help.4=On quitte les zones par un court fondu, sans le volet de l'original.
+improvement.help.5=Les portes changent de salle aussi vite que les autres sorties.
+improvement.help.6=Les salles des donjons s'assombrissent avec la distance, comme sur PS1.
 # OpenDash: a tela de Peças (abas, selos das barreiras, títulos das caixas)
 equip.head.6=Liste des pièces
 row.5.7060=Casque

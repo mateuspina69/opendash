@@ -4,5 +4,10 @@
 #pragma once
 
 #include "engine/config.hpp"
+#include "game/improvements.hpp"
 
 void applyImprovements(const od::Config& cfg);
+
+// a line's switch in the settings, and a change of it: given to the game and written to opendash.ini
+bool improvementSwitch(const od::Config& cfg, od::port::ImprovementLine line);
+void setImprovementSwitch(od::Config& cfg, od::port::ImprovementLine line, bool on);
