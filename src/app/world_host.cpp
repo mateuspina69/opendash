@@ -132,7 +132,9 @@ std::unique_ptr<WorldHost::World> WorldHost::startWorldProcess(const std::vector
 
 void WorldHost::tellImprovements(World& world) {
     WorldMessage m{WorldMessageType::Improvements};
-    m.netState = {od::port::improvementBits(od::port::improvements())};
+    od::port::Improvements on = od::port::improvements();
+    on.freeAim = true; // (each player's own: a game with the original controls sends no ray)
+    m.netState = {od::port::improvementBits(on)};
     world.link.sendReliable(m);
 }
 

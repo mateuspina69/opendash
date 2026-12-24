@@ -47,6 +47,12 @@ constexpr ui::Color kDark = ui::rgba(0x30, 0x48, 0x58), kTealText = ui::rgba(0x4
 
 } // namespace
 
+std::filesystem::path packFontPath(const std::string& name) {
+    const auto dir = assetsDir() / "fonts";
+    const bool simplified = name == "NotoSansHK-Medium.otf" && !std::filesystem::exists(dir / name);
+    return dir / (simplified ? "NotoSansSC-Medium.otf" : name);
+}
+
 void VectorUi::setLanguage(const std::string& code) {
     if (code == lang_) return;
     lang_ = code;
@@ -82,10 +88,8 @@ bool VectorUi::fonts(od::Renderer& r) {
     }
     fontSet_ = set;
     const auto dir = assetsDir() / "fonts";
-    // (Hong Kong: Noto Sans HK when installed, else the Simplified one, which has the Traditional characters too)
-    const auto hk = std::filesystem::exists(dir / "NotoSansHK-Medium.otf") ? dir / "NotoSansHK-Medium.otf" : dir / "NotoSansSC-Medium.otf";
     const auto full = set == "ko"   ? dir / "NotoSansKR-Medium.otf"
-                      : set == "zhhk" ? hk
+                      : set == "zhhk" ? packFontPath("NotoSansHK-Medium.otf")
                       : set == "zh" ? dir / "NotoSansSC-Medium.otf"
                                     : dir / "MPLUSRounded1c-Medium.ttf";
     if (!bold_.tried) bold_.load(r, !set.empty() ? full : dir / "MPLUSRounded1c-ExtraBold-Latin.ttf");
@@ -346,6 +350,10 @@ void VectorUi::textLeft(od::Renderer& r, ui::Canvas& cv, const std::string& t, f
     const float w = f.width(t, size);
     if (maxW > 0.0f && w > maxW && w > 0.0f) size *= maxW / w;
     f.draw(cv, t, x, y, size, c, std::max(1.0f, size * 0.08f), ui::rgba(8, 8, 16));
+}
+
+float VectorUi::textWidth(od::Renderer& r, const std::string& t, float px, bool bold) {
+    return fonts(r) ? (bold ? bold_ : regular_).width(t, px) : 0.0f;
 }
 
 float VectorUi::padButton(od::Renderer& r, ui::Canvas& cv, int code, float x, float y, float h) {

@@ -9,6 +9,10 @@
 
 namespace od::port {
 
+// a Latin pack's help bank: each message's window as wide as its longest line (a translation longer than the text its
+// window was made for is clipped at the frame's right side)
+void fitHelpWindows(uint32_t bank);
+
 class HelpWriter {
 public:
     // `base`: the bank's region (registered built data); `jp`: the texts are the Japanese ones (their glyph codes are
@@ -32,6 +36,9 @@ public:
     void wrapped(const char* text, uint32_t linesAt);
     // Japanese glyph codes as they are
     void glyphs(const uint16_t* codes, uint32_t count);
+    // PC glyph codes (Japanese, a pack in the PC's format) broken into lines (fc) as `wrapped`: at a space, or between
+    // two ideographs / kana where the line has none
+    void wrappedGlyphs(const uint16_t* codes, uint32_t count, uint32_t linesAt);
     void end() { out.byte(at++) = 0xff; }
 
     // the message offsets table: entry i of the table at `table` (an offset from the region's start) names `at`

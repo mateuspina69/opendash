@@ -132,6 +132,8 @@ struct ScreenPrim {
     int16_t row = -1; // OpenDash: the row of the cursor list (FUN_005e83d0) the primitive shows (the mouse's targets);
                       // 0x100 + row * 2 + column: a scrolling list's visible cell (FUN_005ea8a0 / FUN_005e9730)
     bool hitOnly = false; // OpenDash: only a mouse target (menu hitRow): not drawn
+    bool hdOnly = false;  // OpenDash: only the vector UI draws it (the source's own picture is another primitive)
+    bool words = false; // the label's picture is not in the language: its word instead (game/menu_words)
     int16_t qx[4]{}, qy[4]{};     // Gouraud / Quad corners
     uint32_t qc[4]{};             // Gouraud colours
     uint8_t qu[4]{}, qv[4]{};     // Quad texels

@@ -1745,9 +1745,9 @@ private:
         return dev_.device()->createBindingSet(bs, precipLayout_);
     }
 
-    // the flakes' light: the place's (its fog colour, or the background) -- a dark place has dim snow
+    // the flakes' light: the place's (its fog colour, set also where no fog shows) -- a dark place has dim snow
     float precipLight() const {
-        const float* c = fog_.mode != FogMode::Off ? fog_.color : clear_;
+        const float* c = fog_.color;
         return std::clamp(0.3f + 0.8f * std::max({c[0], c[1], c[2]}), 0.45f, 1.0f);
     }
 

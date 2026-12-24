@@ -55,7 +55,8 @@ const MessageUi::Ps1Font* MessageUi::handFont() const {
 }
 
 uint32_t MessageUi::pcLatin(int g) const {
-    if (!hdText || !hdTex || od::port::latinDat() || g < 0x20 || g > 0x7e) return 0;
+    // (a proportional pack's letters are always its vector font's: its ASCII goes with them)
+    if ((!hdText && !od::lang::packProportional()) || !hdTex || od::port::latinDat() || g < 0x20 || g > 0x7e) return 0;
     if (od::lang::jpCodepoint(0, g) != uint32_t(g)) return 0;
     return g == 0x20 || hd.has(uint32_t(g)) ? uint32_t(g) : 0;
 }
@@ -67,18 +68,20 @@ float MessageUi::pcLatinAdvance(uint32_t cp, float s) const {
 }
 
 float MessageUi::pcAdvance(int g, float s) const {
-    if (!od::lang::packProportional()) return 12.0f;
-    if (g >= 0x100) {
-        const float a = packAdvance(g, s);
-        return a > 0.0f ? a : 12.0f;
-    }
-    if (const uint32_t a = pcLatin(g); a != 0) return pcLatinAdvance(a, s);
-    return 12.0f;
+    const float a = packAdvance(g, s);
+    return a > 0.0f ? a : 12.0f;
+}
+
+uint32_t MessageUi::packLetter(int g) const {
+    if (const uint32_t pc = od::lang::packCodepoint(g); pc != 0) return pc;
+    if (!od::lang::packProportional() || !hdPack || od::port::latinDat() || g < 0x20 || g > 0x7e) return 0;
+    if (od::lang::jpCodepoint(0, g) != uint32_t(g)) return 0;
+    return g == 0x20 || hdPack->has(uint32_t(g)) ? uint32_t(g) : 0;
 }
 
 float MessageUi::packAdvance(int g, float s) const {
     if (!od::lang::packProportional() || !hdPack || !hdPackTex) return 0.0f;
-    const uint32_t pc = od::lang::packCodepoint(g);
+    const uint32_t pc = packLetter(g);
     if (pc == 0) return 0.0f;
     if (pc == 0x20 || pc == 0x3000) return 4.0f;
     constexpr float kEm = 0.92f; // as glyph() draws it
@@ -187,7 +190,7 @@ void MessageUi::usePcPack(od::Renderer& r, const od::lang::LangPack* pack) {
     od::lang::setPackGlyphs(std::move(cps));
     od::lang::setPackProportional(proportional);
     if (fontName.empty() || fontName == hdPackFont) return;
-    const auto path = assetsDir() / "fonts" / fontName;
+    const auto path = packFontPath(fontName);
     auto f = std::make_unique<od::ui::Font>();
     if (!f->load(path)) {
         SDL_Log("pack text: no font at %s (its glyphs are not drawn)", path.string().c_str());
@@ -261,14 +264,30 @@ void MessageUi::load(od::Renderer& r) {
 
 void MessageUi::glyph(ui::Canvas& cv, int f, int g, float x, float y, float size, float s, ui::Vec2 o, ui::Color col) const {
     const Font& F = font[f];
-    if (!F.tex || g < 0) return;
-    if (hdJpGlyph(cv, f, g, x, y, size, s, o, col)) return; // (a pack's glyphs: past the font's)
+    // (a pack in the PC's format on the PS1 disc, which has no PC font: its own vector font, else the PS1's glyph)
+    if (g < 0) return;
+    if ((F.tex || od::lang::packGlyphsActive()) && hdJpGlyph(cv, f, g, x, y, size, s, o, col)) return; // (past the font's)
+    if (!F.tex) {
+        ps1Ascii(cv, f, g, x, y, size, s, o, col);
+        return;
+    }
     if (g >= F.count) return;
     const float u0 = float((g % F.cols) * F.cell) / float(F.texW), v0 = float((g / F.cols) * F.cell) / float(F.texH);
     const float u1 = u0 + float(F.cell) / float(F.texW), v1 = v0 + float(F.cell) / float(F.texH);
     const float iu = 0.5f / float(F.texW), iv = 0.5f / float(F.texH); // half a texel in (see glyphPs1)
     cv.image(F.tex, ui::Vec2(o.x + x * s, o.y + y * s), ui::Vec2(o.x + (x + size) * s, o.y + (y + size) * s),
                  ui::Vec2(u0 + iu, v0 + iv), ui::Vec2(u1 - iu, v1 - iv), col);
+}
+
+void MessageUi::ps1Ascii(ui::Canvas& cv, int f, int g, float x, float y, float size, float s, ui::Vec2 o,
+                         ui::Color col) const {
+    if (f != 0 || g <= 0x20 || g >= 0x7f) return;
+    const Ps1Font& F = usePs1 ? ps1 : labelFont;
+    const char text[2] = {char(g), 0};
+    const std::vector<uint8_t> code = od::lang::ps1Encode(text);
+    if (code.empty()) return;
+    const float k = size / 12.0f; // (the PS1's cell is 12 px)
+    ps1Bitmap(cv, code[0], 0.0f, 0.0f, s * k, ui::Vec2(o.x + (x + (size - F.advance(code[0]) * k) * 0.5f) * s, o.y + y * s), col, F, 0);
 }
 
 void MessageUi::glyphPs1(ui::Canvas& cv, int g, float x, float y, float s, ui::Vec2 o, ui::Color col, const Ps1Font* font,
@@ -327,7 +346,7 @@ bool MessageUi::hdJpGlyph(ui::Canvas& cv, int f, int g, float x, float y, float 
     od::ui::Font* vf = fixed ? hdFixed.get() : hdPack.get();
     const od::TextureHandle vt = fixed ? hdFixedTex : hdPackTex;
     if (f == 0 && vf && vt) // a pack's glyph (engine/pack_charset): only the vector font has it
-        if (const uint32_t pc = od::lang::packCodepoint(g); pc != 0) {
+        if (const uint32_t pc = packLetter(g); pc != 0) {
             if (pc == 0x20 || pc == 0x3000) return true;
             constexpr float kAscent = 0.88f, kEm = 0.92f; // Noto Sans CJK: 0.88 em over the baseline
             const float cell = size * s;
@@ -341,7 +360,8 @@ bool MessageUi::hdJpGlyph(ui::Canvas& cv, int f, int g, float x, float y, float 
             put(*vf, vt, pc, px, pen, base);
             return true;
         }
-    if (!hdText || !hdJpTex || od::port::latinDat()) return false; // (the .DAT files' Latin text keeps its glyphs)
+    // the bitmaps where the text is not HD (the disc has none), and for the .DAT files' Latin text
+    if ((!hdText && font[f].tex) || !hdJpTex || od::port::latinDat()) return false;
     const uint32_t cp = od::lang::jpCodepoint(f, g);
     if (cp == 0x20) return true; // a space: nothing to draw
     if (cp == 0 || !hdJp.has(cp)) return false;
@@ -1089,10 +1109,14 @@ void MessageUi::draw(ui::Canvas& cv, float width, float height, int pass) const 
 }
 
 void MessageUi::label(ui::Canvas& cv, const char* t, float x, float y, float s, ui::Vec2 o, ui::Color col) const {
-    const Ps1Font* f = labelFont.tex ? &labelFont : &ps1;
+    label(cv, t, x, y, s, o, col, labelFont.tex ? labelFont : ps1);
+}
+
+void MessageUi::label(ui::Canvas& cv, const char* t, float x, float y, float s, ui::Vec2 o, ui::Color col,
+                      const Ps1Font& f) const {
     std::vector<RunGlyph> gs;
     for (const uint8_t g : od::lang::ps1Encode(t)) gs.push_back({g, 0, col});
-    run(&cv, gs, gs.size(), x, y, s, o, *f);
+    run(&cv, gs, gs.size(), x, y, s, o, f);
 }
 
 void MessageUi::bankText(ui::Canvas& cv, uint32_t bank, int id, float x, float y, float s, ui::Vec2 o,
@@ -1124,7 +1148,23 @@ void MessageUi::bankText(ui::Canvas& cv, uint32_t bank, int id, float x, float y
 }
 
 void MessageUi::menuText(ui::Canvas& cv, const od::port::ScreenPrim& p, float s, ui::Vec2 o) const {
-    const float k = std::clamp(textScale, 0.5f, 1.0f);
+    float k = std::clamp(textScale, 0.5f, 1.0f);
+    if (p.kind == od::port::ScreenPrim::Text && p.w > 0 && (p.label == od::port::kLblPageRow || p.label == od::port::kLblOptText)) {
+        // the options page's captions and values that are text, in the original look: centred in their box, no wider
+        float width = 0.0f;
+        if (p.pc)
+            for (const uint16_t* g = p.pc; *g; ++g) width += pcAdvance(*g, s);
+        else if (p.utf8) { // as label() draws it
+            std::vector<RunGlyph> gs;
+            for (const uint8_t g : od::lang::ps1Encode(p.utf8)) gs.push_back({g, 0, 0});
+            width = run(nullptr, gs, gs.size(), 0.0f, 0.0f, s, o, *wordFont());
+        }
+        if (width <= 0.0f) return;
+        k = std::min(k, (float(p.w) - 4.0f) / width);
+        menuTextAt(cv, p, s * k, ui::Vec2(o.x + (float(p.x) + float(p.w) * 0.5f) * s - (float(p.x) + width * 0.5f) * s * k,
+                                          o.y + (float(p.y) + 8.0f) * s - (float(p.y) + 6.0f) * s * k));
+        return;
+    }
     if (k >= 1.0f) {
         menuTextAt(cv, p, s, o);
         return;
@@ -1192,7 +1232,11 @@ void MessageUi::menuTextAt(ui::Canvas& cv, const od::port::ScreenPrim& p, float 
             if (p.u == 0) glyph(cv, 0, g, x, p.gy, size, s, o, col);
             return;
         }
-        if (!F.tex || g >= F.count) return;
+        if (!F.tex) {
+            if (p.u == 0) ps1Ascii(cv, p.font, g, p.gx, p.gy, float(p.size >> 1), s, o, col);
+            return;
+        }
+        if (g >= F.count) return;
         const float size = float(p.size >> 1), du = float(p.u) * float(F.cell) / 24.0f;
         const float u0 = (float((g % F.cols) * F.cell) + du) / float(F.texW), v0 = float((g / F.cols) * F.cell) / float(F.texH);
         const float u1 = u0 + float(F.cell) / float(F.texW), v1 = v0 + float(F.cell) / float(F.texH);
@@ -1210,7 +1254,10 @@ void MessageUi::menuTextAt(ui::Canvas& cv, const od::port::ScreenPrim& p, float 
                 x += pcAdvance(*c, s);
             }
         } else if (p.utf8) {
-            label(cv, p.utf8, p.x, p.y, s, o, col);
+            // (the sub-screen's captions and values are in the text's language: its own font has their letters)
+            const bool word = p.label == od::port::kLblPageRow || p.label == od::port::kLblOptText;
+            if (word) label(cv, p.utf8, p.x, p.y, s, o, col, *wordFont());
+            else label(cv, p.utf8, p.x, p.y, s, o, col);
         }
         return;
     }

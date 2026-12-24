@@ -24,6 +24,7 @@ game's options write back the settings changed in them.
 | `extended_music` | PC version: `1` the dat folder's music; `0` the originals from a `musicas-originais` folder next to `dat` | `1` |
 | `credits_music` | the staff roll's song: `jp` (the PC version's) or `us` | `jp` |
 | `haptics` | **experimental:** a DualSense's actuators' strength, 0 (off) to 2 | `0` |
+| `haptics_strength` | the strength the options menu turns `haptics` on with: the last one used | `1` |
 | `story_save` | the save whose story state free play (F2, the stage browser) starts from: a slot number (`DASH2-NN.DAT` next to `dash2.exe`, only read), a path, or `none` | `DASH2-00.DAT` when it exists |
 
 With `lang=jp`, the text is whatever the `.DAT` files hold. **Experimental:** OpenDash recognises the `.DAT` files of the
@@ -44,13 +45,13 @@ every screen is known to work with the patch.
 | `aa_quality` | `native`, `quality`, `balanced`, `performance` | `native` |
 | `ray_tracing` | `1`: the sun's shadows ray-traced where the graphics card supports it; `0`: from a shadow map | `1` |
 | `vsync` | `1`: frames wait for the display's refresh; `0`: as fast as the GPU goes (tearing; the game's speed is unchanged) | `1` |
-| `fog` | `remaster`, `classic`, `off` | `remaster` |
+| `fog` | `remaster`, `classic` (the game's own: the PC version's fog, none outdoors on the PS1 disc), `off` | `classic` |
 | `fog_distance` | the remaster fog's distance scale, 0.25 to 4 | `1` |
-| `fog_source` | the PS1 disc's stages: `opendash` OpenDash's fog on every stage, `ps1` only what the disc has | `opendash` |
-| `water` | `remaster`, `classic` (the original screen wave in the flooded rooms) | `remaster` |
-| `weather` | `remaster`: the snow falls in the world; `classic`: the game's screen layers | `remaster` |
-| `dissolve` | `1`: the scenery between the camera and the characters in focus fades around them | `1` |
-| `clearance` | `1`: the player's model is drawn out of the walls it sinks into | `1` |
+| `fog_source` | with `fog=remaster`, the PS1 disc's stages: `opendash` OpenDash's fog on every stage, `ps1` only what the disc has | `opendash` |
+| `water` | `remaster`, `classic` (the original screen wave in the flooded rooms) | `classic` |
+| `weather` | `remaster`: the snow falls in the world; `classic`: the game's screen layers | `classic` |
+| `dissolve` | `1`: the scenery between the camera and the characters in focus fades around them | `0` |
+| `clearance` | `1`: the player's model is drawn out of the walls it sinks into | `0` |
 | `particle_lights` | `1`: shots, explosions and the other additive effects light the opaque surfaces near them; `0`: only the light painted in the textures | `0` |
 
 ## Game
@@ -62,17 +63,34 @@ every screen is known to work with the patch.
 
 ## Improvements
 
-OpenDash's changes to how the game plays (F1, the setup screen). In co-op the host's choice counts.
+OpenDash's changes to the game, each with its own switch in the game's options (Improvements), the setup screen and F1.
+The first opening asks for `modern_controls`. On by default: the menus' (`hd_text`, `hd_panels`, `responsive_menu`,
+`unified_menus`), `smooth_animations`, `steady_lock_on`, `quick_exits`, and what the original has, `shot_cancel` and
+`dark_dungeons`. The list in the game also has `fog`, `water`, `weather`, `dissolve`, `clearance`, `particle_lights`,
+`ps1_music` and `haptics`, described above.
 
-| Key | Values | Default |
+| Key | `1` | Default |
 | --- | --- | --- |
-| `improvements` | `0`: none of the ones below, the game plays as the original; `1`: the ones turned on | `1` |
-| `moving_fire` | `1`: with the fire button held, running, turning or stopping does not interrupt the shots | `1` |
-| `shot_cancel` | `1`: a tap forward cuts the end of the shot's animation, as in the original (which always has it, so it only counts with `moving_fire=1`) | `1` |
-| `steady_lock_on` | `1`: no new lock-on through walls, and a hit does not break the lock | `1` |
-| `quick_exits` | `1`: areas are left with a short fade, without the original's wipe | `1` |
-| `quick_door_exits` | `1`: doors leave by the quick exit, without the original's wipe and fades | `0` |
-| `dark_dungeons` | `1`: the dungeons' rooms get dark with distance, as on the PS1 (in co-op, each player's own choice) | `0` |
+| `modern_controls` | the mouse moves the camera, Mega Man runs where it looks and shoots at the crosshair; `0`: the original's tank controls and camera | asked |
+| `moving_fire` | with the fire button held, running, turning or stopping does not interrupt the shots | `0` |
+| `shot_cancel` | with `moving_fire=1`, a tap forward still cuts the end of the shot's animation, as the original always does | `1` |
+| `steady_lock_on` | no new lock-on through walls, and a hit does not break the lock | `1` |
+| `quick_exits` | areas are left with a short fade, without the original's wipe (in co-op the host's choice counts) | `1` |
+| `quick_door_exits` | doors leave as quickly as the other exits (in co-op the host's choice counts) | `0` |
+| `sky_3d` | the sky is a dome around the world | `0` |
+| `dark_dungeons` | the dungeons' rooms get dark with distance, as in the PS1's game, whatever the fog | `1` |
+| `smooth_animations` | the models move without the PS1's jitter | `1` |
+| `sun_shadows` | the scenery and the characters cast shadows from the sun | `0` |
+| `sun_disc` | the sun is seen in the open sky | `0` |
+| `bloom` | shots and explosions glow around their edges | `0` |
+| `ambient_occlusion` | corners and the ground under the characters lose light (needs `ray_tracing=1` and a graphics card with it) | `0` |
+| `toon` | the sun lights the characters in flat bands (needs `sun_shadows=1`) | `0` |
+| `outline` | a line around the characters | `0` |
+| `round_models` | the characters' models have smoother curves | `0` |
+| `hd_text` | the text in a sharp font instead of the PS1's pixels | `1` |
+| `hd_panels` | the menus and windows redrawn sharp instead of the original's pixels | `1` |
+| `responsive_menu` | the pause menu's cursor does not wait for its animation | `1` |
+| `unified_menus` | every menu repeats a held direction at the same pace | `1` |
 
 ## Controls
 

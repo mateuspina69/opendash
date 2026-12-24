@@ -12,6 +12,7 @@
 #include "game/language_pack.hpp"
 #include "game/list_cursor.hpp"
 #include "game/menu_banks.hpp"
+#include "game/menu_words.hpp"
 #include "game/message_state.hpp"
 #include "engine/lang.hpp"
 
@@ -102,12 +103,13 @@ void end() {
                         continue;
                     }
                     if (p.kind == ScreenPrim::Sprite || p.kind == ScreenPrim::Flat) p.tpage = mode;
-                    gSink->push_back(p);
+                    if (!wordDraw(p, *gSink)) gSink->push_back(p);
                 }
             }
     }
     gOt.clear();
     gSink = nullptr;
+    labelWords(false);
 }
 
 size_t otOpen(uint32_t slot) {
@@ -124,6 +126,7 @@ ScreenPrim& otPut(size_t c, ScreenPrim::Kind k) {
     p.label = gLabel;
     p.labelArg = gLabelArg;
     p.labelRef = gLabelRef;
+    p.words = gLabel != 0 && labelWords();
     p.row = gRow;
     gLabel = gLabelArg = 0;
     gLabelRef = 0;

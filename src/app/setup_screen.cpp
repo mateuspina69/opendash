@@ -58,6 +58,7 @@ struct Setting {
     std::function<std::string()> def; // the value in effect when the key is unset
     std::function<bool()> shown;      // shown only when (null: always)
     std::string original, value;      // the ini's raw value at the start / now ("" = unset)
+    bool answered = false; // written even at its default: unset, the game asks (app/controls_question)
 };
 
 struct Tab {
@@ -124,6 +125,7 @@ private:
     std::map<std::string, int> index_;
     std::vector<Tab> tabs_;
     int tab_ = 0, focus_ = 0;
+    std::vector<int> improvements_; // the improvements' tab
     float scroll_ = 0.0f, scrollMax_ = 0.0f;
     int editing_ = -1; // the Text setting being typed in
     std::string editText_;
@@ -154,7 +156,7 @@ private:
     std::string get(const std::string& key) { return effective(at(key)); }
     bool envWins(const Setting& s) const { return !s.env.empty() && !envValue(s.env.c_str()).empty(); }
     void set(Setting& s, std::string v) {
-        if (s.def && v == s.def()) v.clear(); // the default: the key leaves opendash.ini
+        if (!s.answered && s.def && v == s.def()) v.clear(); // the default: the key leaves opendash.ini
         s.value = std::move(v);
         if (s.key == "data" || s.key == "disc" || s.key == "lang_dir") languages();
     }
@@ -430,9 +432,9 @@ private:
         // ---- look ----
         add(choice("fog", "Fog", "The distance fog.",
                    {{"remaster", "Remaster", "OpenDash's soft fog by distance and height, on every stage."},
-                    {"classic", "Classic", "The PC version's fog."},
+                    {"classic", "Classic", "The game's own: the PC version's fog, none outdoors on the PS1 disc."},
                     {"off", "Off", "No fog."}},
-                   "remaster"));
+                   "classic"));
         {
             Setting s;
             s.key = "fog_distance", s.label = "Fog distance";
@@ -449,22 +451,22 @@ private:
                                     {{"opendash", "OpenDash's", "OpenDash's fog on every stage, as on the PC."},
                                      {"ps1", "The PS1's", "Only what the disc has."}},
                                     "opendash"));
-            s.shown = isDisc;
+            s.shown = [this, isDisc] { return isDisc() && get("fog") == "remaster"; };
         }
         add(choice("water", "Underwater look", "The flooded rooms.",
                    {{"remaster", "Remaster", "OpenDash's underwater look."},
                     {"classic", "Classic", "The original's screen wave."}},
-                   "remaster"));
+                   "classic"));
         add(choice("weather", "Snow", "The snow and the blizzard.",
                    {{"remaster", "Remaster", "Snow falling in the world, around the camera."},
                     {"classic", "Classic", "The game's flat layers on the screen."}},
-                   "remaster"));
+                   "classic"));
         add(toggle("particle_lights", "Light from effects",
                    "Shots, explosions and the other glowing effects light the surfaces near them.", false));
         add(toggle("dissolve", "See-through scenery",
-                   "The scenery between the camera and Mega Man (or the target you lock on) fades around them.", true));
+                   "The scenery between the camera and Mega Man (or the target you lock on) fades around them.", false));
         add(toggle("clearance", "Keep Mega Man out of walls",
-                   "Mega Man's model is drawn out of the walls it would sink into.", true));
+                   "Mega Man's model is drawn out of the walls it would sink into.", false));
 
         // ---- the game ----
         add(choice("button_style", "Button prompts", "The controller buttons the game shows.",
@@ -479,34 +481,45 @@ private:
                     {"pequeno", "Small", ""}},
                    "medio"));
 
-        // ---- improvements ----
-        add(toggle("improvements", "Improvements",
-                   "OpenDash's changes to how the game plays. Each one below has its own switch. In co-op the host's "
-                   "choice counts.",
-                   true, "The ones turned on below.", "None: the game plays as the original."));
-        const auto improvement = [this](Setting s, std::function<bool()> when = {}) {
-            s.shown = [this, when = std::move(when)] { return get("improvements") == "1" && (!when || when()); };
-            add(std::move(s));
+        // ---- improvements: OpenDash's changes to the game (game/improvements), with their defaults (engine/config);
+        // the ones not under "Look" or "Language & sound" ----
+        const auto improvement = [this](const char* key, const char* label, const char* help, bool on = false) {
+            add(toggle(key, label, help, on));
+            improvements_.push_back(index_.at(key));
         };
-        improvement(toggle("moving_fire", "Fire on the move",
-                           "With the fire button held, running, turning or stopping does not interrupt the shots.",
-                           true));
-        improvement(toggle("shot_cancel", "Shot animation cancel",
-                           "A tap forward cuts the end of the shot's animation and the next shot comes sooner, as in "
-                           "the original.",
-                           true),
-                    [this] { return get("moving_fire") == "1"; }); // the original always has it
-        improvement(toggle("steady_lock_on", "Steady lock-on",
-                           "The lock-on takes no target through a wall and stays on its target when Mega Man is hit.",
-                           true));
-        improvement(toggle("quick_exits", "Quick exits",
-                           "Areas are left with a short fade and load quickly, without the original's wipe.", true));
-        improvement(toggle("quick_door_exits", "Quick door exits",
-                           "Doors leave the room as quickly as the other exits, without the original's wipe and fades.",
-                           false));
-        improvement(toggle("dark_dungeons", "Dark dungeons",
-                           "The dungeons' rooms get dark with distance, as on the PS1. In co-op each player chooses.",
-                           false));
+        improvement("modern_controls", "Modern controls",
+                    "The mouse moves the camera, Mega Man runs where it looks and shoots at the crosshair. Off: the "
+                    "original's tank controls and camera.");
+        at("modern_controls").answered = true;
+        improvement("moving_fire", "Fire on the move",
+                    "With the fire button held, running, turning or stopping does not interrupt the shots.");
+        improvement("shot_cancel", "Shot animation cancel",
+                    "With Fire on the move on, a tap forward still cuts the end of the shot's animation, as the original "
+                    "always does.", true);
+        improvement("steady_lock_on", "Steady lock-on",
+                    "The lock-on takes no target through a wall and stays on its target when Mega Man is hit.", true);
+        improvement("quick_exits", "Quick area exits",
+                    "Areas are left with a short fade, without the original's wipe. In co-op the host's choice counts.", true);
+        improvement("quick_door_exits", "Quick door exits",
+                    "Doors leave the room as quickly as the other exits. In co-op the host's choice counts.");
+        improvement("sky_3d", "3D sky", "The sky is a dome around the world instead of a flat picture that scrolls.");
+        improvement("dark_dungeons", "Dark dungeons",
+                    "The dungeons' rooms get dark with distance, as in the PS1's game.", true);
+        improvement("smooth_animations", "Smooth animations", "The models move without the PS1's jitter.", true);
+        improvement("sun_shadows", "Sun shadows", "The scenery and the characters cast shadows from the sun.");
+        improvement("sun_disc", "Sun in the sky", "The sun is seen in the open sky.");
+        improvement("bloom", "Glow", "Shots and explosions glow around their edges.");
+        improvement("ambient_occlusion", "Darker corners",
+                    "Corners and the ground under the characters lose light. Needs ray tracing.");
+        improvement("toon", "Light in bands",
+                    "The sun lights the characters in flat bands, as in a cartoon. Needs Sun shadows.");
+        improvement("outline", "Outline", "A line is drawn around the characters.");
+        improvement("round_models", "Rounder models", "The characters' models have smoother curves.");
+        improvement("hd_text", "HD text", "The text in a sharp font instead of the PS1's pixels.", true);
+        improvement("hd_panels", "HD panels", "The menus and windows redrawn sharp instead of the original's pixels.", true);
+        improvement("responsive_menu", "Responsive menu", "The pause menu's cursor moves without waiting for its animation.",
+                    true);
+        improvement("unified_menus", "Unified menus", "Every menu repeats a held direction at the same pace.", true);
         {
             Setting s;
             s.key = "keys", s.label = "Controls", s.kind = Kind::Bindings;
@@ -567,9 +580,7 @@ private:
                   {idx("fog"), idx("fog_distance"), idx("fog_source"), idx("water"), idx("weather"),
                    idx("particle_lights"), idx("dissolve"), idx("clearance"), idx("texture_pack")}},
                  {"Game", {idx("button_style"), idx("text_size"), idx("keys")}},
-                 {"Improvements",
-                  {idx("improvements"), idx("moving_fire"), idx("shot_cancel"), idx("steady_lock_on"),
-                   idx("quick_exits"), idx("quick_door_exits"), idx("dark_dungeons")}},
+                 {"Improvements", improvements_},
                  {"Co-op",
                   {idx("net"), idx("net_join"), idx("net_port"), idx("net_name"), idx("net_key"), idx("coop_gate")}},
                  {"Files",

@@ -1,6 +1,8 @@
 // The menus' message banks (see menu_banks.hpp).
 #include "game/menu_banks.hpp"
 
+#include <iterator>
+
 #include "engine/data_source.hpp"
 
 namespace od::port {
@@ -38,6 +40,16 @@ MenuBanks exeMenuBanks() {
     b.shop = stateAddress(TableId::MenuBankShop);
     b.shopPrices = stateAddress(TableId::MenuBankShopPriceStrings);
     return b;
+}
+
+std::vector<uint8_t> shopPriceStrings(bool pcFont) {
+    constexpr uint8_t kPcZenny = 0x24, kPs1Zenny = 0x49;
+    std::vector<uint8_t> out;
+    for (uint32_t k = 0; k < kShopPriceStrings; ++k) { // the text's offset, 7 digits, the sign, the end (fb 1f)
+        const uint8_t s[kShopPriceStringSize] = {2, 0, 0, 0, 0, 0, 0, 0, 0, pcFont ? kPcZenny : kPs1Zenny, 0xfb, 0x1f};
+        out.insert(out.end(), std::begin(s), std::end(s));
+    }
+    return out;
 }
 
 void setMenuBanks(const MenuBanks& b) {

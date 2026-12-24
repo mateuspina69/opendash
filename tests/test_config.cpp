@@ -41,6 +41,13 @@ int main() {
     }
     const od::Config plain = od::loadConfig();
     CHECK(plain.disc == fs::path("C:/Games/USA.cue"));
+    // OpenDash's changes to the game: on, the menus', the small ones and what the original has
+    CHECK(plain.weather == "classic" && plain.water == "classic" && plain.fog == "classic");
+    CHECK(!plain.modernControls && !plain.movingFire && plain.shotCancel && plain.steadyLockOn && plain.quickExits &&
+          !plain.quickDoorExits && !plain.sky3d && plain.darkDungeons && !plain.dissolve && !plain.clearance &&
+          plain.smoothAnimations && !plain.sunShadows && !plain.sunDisc && !plain.particleLights && !plain.bloom &&
+          !plain.ambientOcclusion && !plain.toon && !plain.outline && !plain.roundModels && plain.hdText &&
+          plain.hdPanels && plain.responsiveMenu && plain.unifiedMenus && !plain.ps1Music && plain.haptics == 0.0f);
     CHECK(plain.lang == "ptbr"); // an explicit language selection is preserved
     CHECK(plain.langDir == fs::path(u8"C:/Jogos/Mídia"));
     std::ofstream(root / "opendash.ini") << "data=pc\n";

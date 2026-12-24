@@ -14,6 +14,8 @@
 #include "game/items.hpp"
 #include "game/menu_banks.hpp"
 #include "game/menu_draw.hpp"
+#include "game/status_options.hpp"
+#include "game/language_pack.hpp"
 #include "game/menu_pointer.hpp"
 #include "game/message.hpp"
 #include "game/message_state.hpp"
@@ -258,7 +260,15 @@ void shopListDraw(const ShopState& s, uint32_t flags, std::vector<ScreenPrim>* d
         const uint32_t str = banks.shopPrices + k * kShopPriceStringSize; // exe 0x557be0 into the row's string
         TextBytes priceText(str + 2);
         messageNumberWrite(price, priceText, 0);
-        bankTextDraw(textPlace(0xbb, y, dim), str, 0, kTextNoRuby);
+        // (OpenDash: a proportional pack's digits: their end where the 12 px cells end)
+        constexpr uint32_t kPriceGlyphs = 8; // 7 digits, the sign
+        uint32_t x = 0xbb;
+        if (!ps1Text()) {
+            uint16_t glyphs[kPriceGlyphs];
+            for (uint32_t g = 0; g < kPriceGlyphs; ++g) glyphs[g] = priceText.byte(g);
+            x += uint32_t(float(kPriceGlyphs * 12) - glyphsWidth(glyphs, kPriceGlyphs) + 0.5f);
+        }
+        bankTextDraw(textPlace(x, y, dim), str, 0, kTextNoRuby);
         int name = id - kItemStrings, icon = name;
         if (name < 0) name = icon = 0;
         else if (name > 0x37f) name = id - kPartStrings;

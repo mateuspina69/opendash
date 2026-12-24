@@ -43,29 +43,31 @@ struct Config {
     bool vsync = true; // vsync= 0|1 (F1 Video, --vsync): presents wait for the display's refresh
     bool rayTracing = true; // ray_tracing= 0|1 (F1 Video, --rt): where the GPU has it; 0 = the sun's shadow map instead
     float haptics = 0.0f; // haptics= 0..2 (F1 Som), experimental: the DualSense actuators' strength (audio/haptics), 0 = off
+    float hapticsStrength = 1.0f; // haptics_strength=: the strength the options page's line turns on (the last one used)
     std::string keys, pad, mouse;
     // fog= remaster|classic|off (F1 Visual), fog_distance= scale of the remaster fog's distance
-    std::string fog = "remaster";
-    std::string fogSource = "opendash"; // a room with no fog range of its own (the disc's rooms): "ps1" none, "opendash" ours
+    std::string fog = "classic";
+    std::string fogSource = "opendash"; // fog=remaster, a room with no range of its own (the disc's rooms): "ps1" none, "opendash" ours
     float fogDistance = 1.0f;
     // water= remaster|classic (F1 Video): the flooded rooms' underwater look (OpenDash's or the PS1 / PSP screen wave)
-    std::string water = "remaster";
+    std::string water = "classic";
     // weather= remaster|classic (F1 Video): the snow / blizzard (OpenDash's, in the world, or the game's screen quads)
-    std::string weather = "remaster";
-    // quick_door_exits= 0|1 (F1 Jogo): the doors too leave by the quick exit (game/fade quickExit); 0 = their
-    // PS1 wipe and fades
-    bool quickDoorExits = false;
-    // OpenDash's changes to the game (the options page's improvements row, F1; game/improvements): improvements= 0|1,
-    // off = none of the ones below nor quick_door_exits, whatever their own keys; moving_fire=, shot_cancel=,
-    // steady_lock_on=, quick_exits=, dark_dungeons= 0|1
-    bool improvements = true;
-    bool movingFire = true, shotCancel = true, steadyLockOn = true, quickExits = true;
-    bool darkDungeons = false;
+    std::string weather = "classic";
+    // OpenDash's changes to the game, each 0|1 (game/improvements ImprovementLine: the options page's list, F1), and with
+    // them weather=, water=, fog=, dissolve=, clearance=, particle_lights=, ps1_music=, haptics= here. On by default:
+    // the menus' ones, what the original has (shot_cancel=, dark_dungeons=) and the small ones that do not change the
+    // picture nor how it plays much; modern_controls= is asked at the first opening (app/controls_question)
+    bool modernControls = false; // modern_controls=: the mouse's camera, moving where it looks, the free aim
+    bool movingFire = false, shotCancel = true, steadyLockOn = true, quickExits = true, quickDoorExits = false;
+    bool darkDungeons = true, sky3d = false, smoothAnimations = true;
+    bool sunShadows = false, sunDisc = false, bloom = false, ambientOcclusion = false, toon = false, outline = false;
+    bool roundModels = false;
+    bool hdText = true, hdPanels = true, responsiveMenu = true, unifiedMenus = true;
     // dissolve= 0|1 (F1 Visual): the scenery between the camera and the characters in focus (the player, the lock-on
     // target) dissolves around them, Baldur's Gate style
-    bool dissolve = true;
+    bool dissolve = false;
     // clearance= 0|1 (F1 Visual): the player's model is drawn out of the walls it sinks into (app/model_clearance)
-    bool clearance = true;
+    bool clearance = false;
     // particle_lights= 0|1 (F1 Video): the additive effects light the opaque surfaces near them (renderer ParticleLighting)
     bool particleLights = false;
     // netplay (app/netplay, docs/netplay.md): net= off|host|join, net_port= the host's UDP port (unset / 0: 27460;

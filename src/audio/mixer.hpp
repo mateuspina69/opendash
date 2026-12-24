@@ -17,6 +17,9 @@
 //    envelope drives a carrier, a 180 Hz tap for the light sounds, an 80 Hz thump for the heavy ones, over the
 //    sounds themselves (their texture); driven and soft-clipped, then sent to the controller's USB audio device as
 //    its channels 3 / 4 (the left / right actuators, felt, not heard; 1 / 2, its speaker, stay silent).
+//  - the PS1's reverb (OpenDash; the PC port dropped it): the sounds voiceReverb marks and the musics of the PC
+//    (streamReverb: their recordings are dry; the disc's play their own) also go through its unit (engine/spu_reverb),
+//    whose output is added to the mix.
 //  - without an audio device (--shot runs, no device) advance(seconds) runs the mixer silently so stream "playing"
 //    states (the message system waits on voice clips) still progress.
 #pragma once
@@ -32,6 +35,7 @@
 #include <vector>
 
 #include "game/audio_logic.hpp"
+#include "engine/spu_reverb.hpp"
 
 struct SDL_AudioStream;
 
@@ -76,6 +80,8 @@ public:
     void pause(uint32_t h) override;
     void resume(uint32_t h) override;
     void voiceSound(uint32_t h, uint16_t id) override;
+    void voiceReverb(uint32_t h, bool on) override;
+    void streamReverb(uint32_t s) override;
     void hapticVolume(uint32_t h, int32_t v) override;
     uint32_t createStream(std::span<const uint8_t> mp3, uint32_t loop) override;
     void destroyStream(uint32_t s) override;
@@ -111,6 +117,7 @@ private:
         float hapticNorm = 0.0f;  // 1 / its peak (0: not measured yet)
         double pos = 0.0;
         bool playing = false, paused = false;
+        bool reverb = false; // its sound goes to the reverb too (voiceReverb)
     };
     struct Stream;
     void mix(float* out, int frames); // under lock_
@@ -128,6 +135,11 @@ private:
     float master_ = 1.0f;
     std::array<float, 2> peak_{0.0f, 0.0f};
     std::vector<float> scratch_, decode_;
+    // the reverb: what the sounds and the musics send it (stereo), the unit, the frames of its tail left
+    std::vector<float> reverbBus_;
+    od::SpuReverb reverb_;
+    int reverbTail_ = 0;
+    void mixReverb(float* out, int frames); // under lock_
     SDL_AudioStream* haptic_ = nullptr; // the DualSense's output (4 channels)
     float hapticGain_ = 1.0f;
     bool paused_ = false;

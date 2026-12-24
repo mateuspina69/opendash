@@ -22,6 +22,7 @@ struct MenuVram {
     std::vector<std::array<int, 4>> dirty;
     std::vector<std::pair<std::string, od::GameFile>> loaded; // the files applied, in order (rebuild)
     std::shared_ptr<const od::lang::LangPack> artPack; // the language pack (its art/), nullptr = Japanese
+    const od::lang::LangPack* labelPack = nullptr; // the pack OpenDash's Latin labels are drawn with (PlayerView::labelPack)
     bool titlePs1 = false;        // the pack's TITLE art is in VRAM: the title draws with the PS1 overlay's geometry
     void reset();
     // a DAT's VRAM segments, then the language pack's art for it (over the PC's Japanese pictures)
@@ -34,7 +35,7 @@ struct MenuVram {
     void setFieldBase(const od::Vram& field);
     void rebuild();
     // the language changed: the DATs again with the new pack's art
-    void setArtPack(std::shared_ptr<const od::lang::LangPack> pack);
+    void setArtPack(std::shared_ptr<const od::lang::LangPack> pack, const od::lang::LangPack* labels);
     // the pack's art/<stem>.bin: b"ODAR", u32 count, {u16 tpage, u, v, w, h, w * h 4-bit indices}, or b"ODVR", u32
     // count, {u16 x, y, w, h, w * h u16} VRAM rects
     void packArt(const std::string& name);
@@ -43,6 +44,9 @@ struct MenuVram {
     std::vector<uint8_t> font; // INIT.DAT type-7 slot 0
     std::string fontDat; // the game file the font comes from ("": not yet)
     void art();
+    // the options page's language row has a picture of its caption (the Japanese one, `pack`'s own); else it is text
+    static bool languagePicture(const od::lang::LangPack* pack);
+    static bool packPictures(const od::lang::LangPack* pack, const std::string& dat); // the pack's art of the DAT
 };
 
 extern MenuVram* g_menuVram;

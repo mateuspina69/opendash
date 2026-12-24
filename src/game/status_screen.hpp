@@ -183,6 +183,8 @@ using MenuVramIo = std::function<void(const VramArea& area, std::span<uint8_t> p
 void setMenuVram(MenuVramIo io);
 // exe 0x401470: a rect of VRAM moved to (x, y), through the host's VRAM transfers.
 void menuVramMove(const VramArea& area, int16_t x, int16_t y);
+// OpenDash: colour `index` of the VRAM's palette `clut`, 0xBBGGRR
+uint32_t menuClutColour(uint16_t clut, int index);
 // exe 0x5d5c40 (the closing page, the development room): the host maps the body / weapon files the equipment now asks
 // for (od::playerDatRequest) and rebuilds Megaman's model
 void setMenuPlayerFiles(std::function<void()> f);

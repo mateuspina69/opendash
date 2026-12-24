@@ -97,8 +97,8 @@ void panelTitleSetUp() {
             help.header(exeBank, 0);
             const std::vector<uint16_t> pc = lang == 0 ? ownPcWord("title.help") : std::vector<uint16_t>();
             const char* own = lang == 0 ? nullptr : ownWord("title.help");
-            if (!pc.empty()) help.glyphs(pc.data(), uint32_t(pc.size() - 1));
-            else if (lang == 0) help.glyphs(kHelpJp, uint32_t(std::size(kHelpJp)));
+            if (!pc.empty()) help.wrappedGlyphs(pc.data(), uint32_t(pc.size() - 1), help.at - 1);
+            else if (lang == 0) help.wrappedGlyphs(kHelpJp, uint32_t(std::size(kHelpJp)), help.at - 1);
             else help.wrapped(own ? own : kHelpLatin[lang], help.at - 1);
             help.end();
         }

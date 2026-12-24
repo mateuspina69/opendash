@@ -112,7 +112,7 @@ void App::parseArgs(int argc, char** argv) {
         else if (a == "--shot-frames") shotFrames = std::max(1, std::stoi(argv[++i])); // frames before the shot
         else if (a == "--menu") forceMenu = std::stoi(argv[++i]) != 0;
         else if (a == "--tick") startTick = size_t(std::stoul(argv[++i])); // first viewer animation tick
-        else if (a == "--sky2d") sky2d = std::stoi(argv[++i]) != 0;              // original 2D sky
+        else if (a == "--sky2d") improvementArgs[od::port::ImprovementLine::Sky3d] = std::stoi(argv[++i]) == 0; // original 2D sky
         else if (a == "--nofog") noFog = std::stoi(argv[++i]) != 0;              // fog off (comparison)
         else if (a == "--fog") fogArg = argv[++i];                                // remaster | classic | off
         else if (a == "--weather") weatherArg = argv[++i];                        // remaster | classic
@@ -133,10 +133,10 @@ void App::parseArgs(int argc, char** argv) {
         else if (a == "--orbit-spin") orbitSpin = std::stof(argv[++i]);
         else if (a == "--orbit-tilt") orbitTilt = std::stof(argv[++i]); // dev: pitch rate (the camera aim evidence)
         else if (a == "--doortest") doorTestArg = std::stoi(argv[++i]);
-        else if (a == "--hd-text") messageUi.hdText = std::stoi(argv[++i]) != 0; // 0 = the PS1 bitmap font
-        else if (a == "--hd-art") hdArtArg = std::stoi(argv[++i]) != 0; // 0 = the containers' pixel art
-        else if (a == "--menu-snappy") od::port::setMenuSnappy(std::stoi(argv[++i]) != 0); // 0 = the PS1 cursor
-        else if (a == "--menu-unified") od::port::setMenuUnified(std::stoi(argv[++i]) != 0); // experimental, 1 = on
+        else if (a == "--hd-text") improvementArgs[od::port::ImprovementLine::HdText] = std::stoi(argv[++i]) != 0; // 0 = the PS1 bitmap font
+        else if (a == "--hd-art") improvementArgs[od::port::ImprovementLine::HdPanels] = std::stoi(argv[++i]) != 0; // 0 = the containers' pixel art
+        else if (a == "--menu-snappy") improvementArgs[od::port::ImprovementLine::ResponsiveMenu] = std::stoi(argv[++i]) != 0; // 0 = the PS1 cursor
+        else if (a == "--menu-unified") improvementArgs[od::port::ImprovementLine::UnifiedMenus] = std::stoi(argv[++i]) != 0; // 0 = each menu's own pace
         // the session's co-op (app/own_world) starts by itself in a netplay session; these are test instruments for it
         else if (a == "--dev-world-alone" && i + 1 < argc) // dev: this game alone with a world process, from this save
             devWorldSave = argv[++i];
@@ -186,15 +186,15 @@ void App::parseArgs(int argc, char** argv) {
             const int weapon = std::stoi(argv[++i]);
             coopSetup.push_back([=](OwnWorldClient& w) { w.testWeapon(weapon); });
         }
-        else if (a == "--classic") classicArg = std::stoi(argv[++i]) != 0; // the original tank controls (scripted runs)
-        else if (a == "--precise-poses") od::precise::setEnabled(std::stoi(argv[++i]) != 0); // 0 = the PS1 rounded poses
+        else if (a == "--classic") improvementArgs[od::port::ImprovementLine::ModernControls] = std::stoi(argv[++i]) == 0; // the original tank controls (scripted runs)
+        else if (a == "--precise-poses") improvementArgs[od::port::ImprovementLine::SmoothAnimations] = std::stoi(argv[++i]) != 0; // 0 = the PS1 rounded poses
         else if (a == "--flag") flagArgs.push_back(uint32_t(std::stoul(argv[++i], nullptr, 0)));
         else if (a == "--clear-flag") flagClearArgs.push_back(uint32_t(std::stoul(argv[++i], nullptr, 0)));
         else if (a == "--story-save") storySaveArg = argv[++i]; // free play: story state of DASH2-NN.DAT (none = story 0)
         else if (a == "--sun" && i + 2 < argc) {
             sunAzimuth = std::stof(argv[++i]);
             sunElevation = std::stof(argv[++i]);
-            sunOn = true;
+            improvementArgs[od::port::ImprovementLine::SunShadows] = true;
         }
         else if (a == "--sun-strength") sunStrength = std::stof(argv[++i]);
         else if (a == "--sun-strength-closed") sunStrengthClosed = std::stof(argv[++i]);
@@ -204,34 +204,34 @@ void App::parseArgs(int argc, char** argv) {
         else if (a == "--sun-map-reach") sunMapReach = std::stof(argv[++i]);
         else if (a == "--sun-disc") { // 0 = off
             sunDiscSize = std::stof(argv[++i]);
-            sunDiscOn = sunDiscSize > 0.0f;
+            improvementArgs[od::port::ImprovementLine::SunDisc] = sunDiscSize > 0.0f;
         }
         else if (a == "--ambient-occlusion") { // 0 = off
             occlusionStrength = std::stof(argv[++i]);
-            occlusionOn = occlusionStrength > 0.0f;
+            improvementArgs[od::port::ImprovementLine::Occlusion] = occlusionStrength > 0.0f;
         }
         else if (a == "--ambient-occlusion-radius") occlusionRadius = std::stof(argv[++i]);
-        else if (a == "--toon") toonOn = std::stoi(argv[++i]) != 0;
+        else if (a == "--toon") improvementArgs[od::port::ImprovementLine::Toon] = std::stoi(argv[++i]) != 0;
         else if (a == "--toon-shade") toonShade = std::stof(argv[++i]);
         else if (a == "--toon-rim") toonRim = std::stof(argv[++i]);
         else if (a == "--toon-highlight") toonHighlight = std::stof(argv[++i]);
         else if (a == "--outline-colour") outlineOwnColour = std::stof(argv[++i]);
         else if (a == "--outline") { // 0 = off
             outlineWidth = std::stof(argv[++i]);
-            outlineOn = outlineWidth > 0.0f;
+            improvementArgs[od::port::ImprovementLine::Outline] = outlineWidth > 0.0f;
         }
         else if (a == "--outline-scenery") outlineScenery = std::stoi(argv[++i]) != 0;
         else if (a == "--bloom") { // 0 = off
             bloomStrength = std::stof(argv[++i]);
-            bloomOn = bloomStrength > 0.0f;
+            improvementArgs[od::port::ImprovementLine::Bloom] = bloomStrength > 0.0f;
         }
         else if (a == "--roof-study") roofStudyPath = argv[++i]; // dev: every room's openness to the sky, a CSV, and exits
-        else if (a == "--model-subdivision") modelSubdivisionLevel = std::clamp(std::stoi(argv[++i]), 1, 4);
-        else if (a == "--model-subdivision-amount") modelSubdivisionAmount = std::stof(argv[++i]);
-        else if (a == "--particle-lights") {
-            particleLightsArg = std::stoi(argv[++i]);
-            particleLights = particleLightsArg != 0;
+        else if (a == "--model-subdivision") {
+            modelSubdivisionLevel = std::clamp(std::stoi(argv[++i]), 1, 4);
+            improvementArgs[od::port::ImprovementLine::RoundModels] = modelSubdivisionLevel > 1;
         }
+        else if (a == "--model-subdivision-amount") modelSubdivisionAmount = std::stof(argv[++i]);
+        else if (a == "--particle-lights") improvementArgs[od::port::ImprovementLine::EffectLights] = std::stoi(argv[++i]) != 0;
         else if (a == "--shot-orbit") shotOrbit = std::stof(argv[++i]); // dev: side views of effects (evidence)
         else if (a == "--shot-zoom") shotZoom = std::max(1.0f, std::stof(argv[++i])); // dev: --shot field of view / k
         else if (a == "--yaw") teleportYawArg = std::stoi(argv[++i]);
@@ -332,7 +332,6 @@ int App::init() {
     }
     if (const char* base = SDL_GetBasePath()) od::setConfigDir(base); // opendash.ini next to the executable
     cfg = od::loadConfig();
-    applyImprovements(cfg);
     // scripted / automated runs (--shot, --shot-every, --playscript, --doortest, the self-tests) render into a
     // hidden window and quit by themselves: nothing pops up, takes the focus or stays open; only plain interactive
     // launches show a window
@@ -386,7 +385,6 @@ int App::init() {
     if (!scripted && (setupArg || firstStart)) {
         if (!runSetup(window, *renderer, firstStart)) return 0; // the player quit
         cfg = od::loadConfig(); // what the screen saved
-        applyImprovements(cfg);
         if (windowArgW <= 0) {
             video = videoApply(window, videoFromConfig(cfg, SDL_GetDisplayForWindow(window)));
             if (video.display != DisplayMode::Windowed) lastFullscreen = video.display;
@@ -394,12 +392,14 @@ int App::init() {
             renderer->resize(width, height);
         }
     }
+    // the player has not chosen the controls yet: asked over the title
+    controlsQuestion.open = !scripted && !improvementArgs.contains(od::port::ImprovementLine::ModernControls) &&
+                            !od::readConfigValues().contains("modern_controls");
+    if (!scripted) openPad(); // connected already: the setup screen took its event
 
     cam.cullSign = cullSign;
     bindMenuVramIo();
-    fogMode = noFog ? od::FogMode::Off : od::FogMode::Remaster; // F1 Visual; the room's fog, if it has one
     ptView = &playerView;
-    classicControls = classicArg; // F1: the original tank controls + the game's follow camera
     try {
         if (cfg.langDir.empty()) { // the language packs: lang/ next to the executable unless lang_dir= says otherwise
             const char* base = SDL_GetBasePath();
@@ -467,27 +467,23 @@ int App::init() {
         for (const auto& si : stages) playerView.stageSubs.emplace_back(si.stage, si.subs);
         playerView.init(cfg);
         playerView.audioLog = audioLogArg;
-        playerView.modern = !classicControls;
         playerView.logLock = !playScript.empty();
         playerView.logSkateCam = !playScript.empty();
         playerView.audioInit(cfg, audioArg && (!scripted || audioDeviceArg)); // scripted runs: silent (no device)
         playerView.langDir = cfg.langDir;
         subtitles.enabled = cfg.subtitles;
         subtitles.direct = cfg.subtitlesDirect;
-        playerView.setLanguage(od::lang::parseLanguage(langArg.empty() ? cfg.lang : langArg));
+        setTextLanguage(od::lang::parseLanguage(langArg.empty() ? cfg.lang : langArg));
         playerView.setVoiceLanguage(od::lang::parseLanguage(
             !cfg.voiceLang.empty() ? cfg.voiceLang : langArg.empty() ? cfg.lang : langArg));
         {
+            if (!weatherArg.empty()) improvementArgs[od::port::ImprovementLine::Snow] = weatherArg != "classic";
             const std::string fm = fogArg.empty() ? cfg.fog : fogArg;
-            if (!noFog) fogMode = fm == "off" ? od::FogMode::Off : fm == "classic" ? od::FogMode::Classic
-                                                                                  : od::FogMode::Remaster;
+            improvementArgs[od::port::ImprovementLine::Fog] = fm == "remaster";
+            startImprovements();
+            if (noFog || fm == "off") fogMode = od::FogMode::Off;
             fogDistance = std::clamp(cfg.fogDistance, 0.25f, 4.0f);
             fogSource = cfg.fogSource == "ps1" ? FogSource::Ps1 : FogSource::OpenDash;
-            waterRemaster = cfg.water != "classic";
-            weatherRemaster = (weatherArg.empty() ? cfg.weather : weatherArg) != "classic";
-            dissolve = cfg.dissolve;
-            clearance = cfg.clearance;
-            if (particleLightsArg < 0) particleLights = cfg.particleLights;
         }
         if (const auto c = voiceTestArg.find(':'); c != std::string::npos && playerView.mixer) {
             auto& mx = *playerView.mixer;
@@ -637,12 +633,19 @@ int App::init() {
             const std::string* w = vectorUi.word(std::string("langdesc.") + od::lang::code(od::lang::Language(l)));
             return w ? w->c_str() : nullptr;
         };
+        h.packPictures = [&](const char* dat) { return MenuVram::packPictures(playerView.pack.get(), dat); };
+        h.readablePictures = [&](const char* dat) {
+            const std::string own = od::lang::uiTextCode(playerView.language); // (the PC's are Japanese, the PS1's English)
+            return hdArtArg || own == (od::dataSource().isPs1() ? "en" : "jp") || h.packPictures(dat);
+        };
+        h.glyphWidth = [&](uint16_t g) { return messageUi.pcAdvance(g, float(height) / 240.0f); };
+        h.languagePicture = [&] { return MenuVram::languagePicture(playerView.pack.get()); };
         h.uiWord = [&](const char* key) -> const char* {
             const std::string* w = vectorUi.word(key);
             return w ? w->c_str() : nullptr;
         };
         h.setLanguage = [&](int l) {
-            playerView.setLanguage(od::lang::Language(l));
+            setTextLanguage(od::lang::Language(l));
             od::saveConfigValue("lang", od::lang::code(playerView.language));
         };
         h.voiceLanguage = [&] { return int(playerView.voiceLanguage); };
@@ -879,9 +882,10 @@ int App::init() {
                 od::saveConfigValue("extended_music", m == 1 ? "1" : "0");
             };
         }
-        // the improvements' row (app/game_improvements): each line's switch
-        h.improvement = [&](od::port::ImprovementLine line) { return improvementSwitch(cfg, line); };
-        h.setImprovement = [&](od::port::ImprovementLine line, bool on) { setImprovementSwitch(cfg, line, on); };
+        // the improvements' row (app/app_improvements): each line's switch
+        h.improvement = [&](od::port::ImprovementLine line) { return improvementOn(line); };
+        h.improvementOffered = [&](od::port::ImprovementLine line) { return improvementOffered(line); };
+        h.setImprovement = [&](od::port::ImprovementLine line, bool on) { setImprovement(line, on); };
         h.rumble = [&] {
             if (!pad) return false;
             return SDL_GetBooleanProperty(SDL_GetGamepadProperties(pad), SDL_PROP_GAMEPAD_CAP_RUMBLE_BOOLEAN, false);
@@ -956,7 +960,6 @@ int App::init() {
         if (od::port::softResetFrame(playerView.fadeTask)) softReset = true;
     };
     animTick = startTick;
-    skyDome = !sky2d;
     browseStage = stage;
 
     last = SDL_GetTicksNS();

@@ -250,6 +250,7 @@ void PrimPainter::draw(od::Renderer& r, MenuVram& mv, ui::Canvas& cv, const std:
         const SP& p = prims[i];
         if (p.hitOnly) continue; // a mouse target only (game/menu_draw otHitRow)
         if (p.label && vector && vector->label(r, cv, p, s, o)) continue;
+        if (p.hdOnly && !(vector && vector->enabled && p.kind == SP::Glyph)) continue;
         if (p.art && art.enabled) { // a container picture: its primitives up to the next id, as vector shapes
             size_t j = i + 1;
             while (j < prims.size() && prims[j].art == p.art) ++j;

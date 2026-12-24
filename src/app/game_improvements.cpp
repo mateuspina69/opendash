@@ -1,33 +1,56 @@
-// The improvements of opendash.ini given to the game (see game_improvements.hpp).
+// The improvements of opendash.ini (see game_improvements.hpp).
 #include "app/game_improvements.hpp"
 
-namespace {
-struct Switch {
-    const char* key; // opendash.ini's
-    bool od::Config::*on;
-};
-constexpr Switch kSwitches[size_t(od::port::ImprovementLine::Count)] = {
-    {"improvements", &od::Config::improvements},      {"moving_fire", &od::Config::movingFire},
-    {"shot_cancel", &od::Config::shotCancel},         {"steady_lock_on", &od::Config::steadyLockOn},
-    {"quick_exits", &od::Config::quickExits},         {"quick_door_exits", &od::Config::quickDoorExits},
-    {"dark_dungeons", &od::Config::darkDungeons}};
-} // namespace
+using Line = od::port::ImprovementLine;
 
-bool improvementSwitch(const od::Config& cfg, od::port::ImprovementLine line) { return cfg.*kSwitches[size_t(line)].on; }
-
-void setImprovementSwitch(od::Config& cfg, od::port::ImprovementLine line, bool on) {
-    cfg.*kSwitches[size_t(line)].on = on;
-    applyImprovements(cfg);
-    od::saveConfigValue(kSwitches[size_t(line)].key, on ? "1" : "0");
+void applyImprovements(const od::Config& cfg, bool freeAim) {
+    od::port::Improvements on;
+    on.movingFire = cfg.movingFire;
+    on.shotCancel = cfg.shotCancel;
+    on.steadyLockOn = cfg.steadyLockOn;
+    on.quickExits = cfg.quickExits;
+    on.quickDoorExits = cfg.quickDoorExits;
+    on.darkDungeons = cfg.darkDungeons;
+    on.freeAim = freeAim;
+    od::port::setImprovements(on);
 }
 
-void applyImprovements(const od::Config& cfg) {
-    od::port::Improvements on; // the free aim is the modern controls': not one of the list
-    on.movingFire = cfg.improvements && cfg.movingFire;
-    on.shotCancel = cfg.improvements && cfg.shotCancel;
-    on.steadyLockOn = cfg.improvements && cfg.steadyLockOn;
-    on.quickExits = cfg.improvements && cfg.quickExits;
-    on.quickDoorExits = cfg.improvements && cfg.quickDoorExits;
-    on.darkDungeons = cfg.improvements && cfg.darkDungeons;
-    od::port::setImprovements(on);
+bool improvementInConfig(const od::Config& cfg, Line line) {
+    switch (line) {
+    case Line::ModernControls: return cfg.modernControls;
+    case Line::MovingFire: return cfg.movingFire;
+    case Line::ShotCancel: return cfg.shotCancel;
+    case Line::SteadyLockOn: return cfg.steadyLockOn;
+    case Line::QuickExits: return cfg.quickExits;
+    case Line::QuickDoorExits: return cfg.quickDoorExits;
+    case Line::Snow: return cfg.weather == "remaster";
+    case Line::Water: return cfg.water == "remaster";
+    case Line::Fog: return cfg.fog == "remaster";
+    case Line::Sky3d: return cfg.sky3d;
+    case Line::DarkDungeons: return cfg.darkDungeons;
+    case Line::SeeThrough: return cfg.dissolve;
+    case Line::Clearance: return cfg.clearance;
+    case Line::SmoothAnimations: return cfg.smoothAnimations;
+    case Line::SunShadows: return cfg.sunShadows;
+    case Line::SunDisc: return cfg.sunDisc;
+    case Line::EffectLights: return cfg.particleLights;
+    case Line::Bloom: return cfg.bloom;
+    case Line::Occlusion: return cfg.ambientOcclusion;
+    case Line::Toon: return cfg.toon;
+    case Line::Outline: return cfg.outline;
+    case Line::RoundModels: return cfg.roundModels;
+    case Line::HdText: return cfg.hdText;
+    case Line::HdPanels: return cfg.hdPanels;
+    case Line::ResponsiveMenu: return cfg.responsiveMenu;
+    case Line::UnifiedMenus: return cfg.unifiedMenus;
+    case Line::Ps1Music: return cfg.ps1Music;
+    case Line::Haptics: return cfg.haptics > 0.0f;
+    case Line::Count: break;
+    }
+    return false;
+}
+
+std::string improvementValue(Line line, bool on) {
+    if (line == Line::Snow || line == Line::Water || line == Line::Fog) return on ? "remaster" : "classic";
+    return on ? "1" : "0";
 }

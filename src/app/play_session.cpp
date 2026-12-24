@@ -49,6 +49,7 @@
 #include "game/global_state.hpp"
 #include "game/input_bindings.hpp"
 #include "game/menu_banks.hpp"
+#include "game/menu_help.hpp"
 #include "game/save_image.hpp"
 #include "game/save_menus.hpp"
 #include "game/status_screen.hpp"
@@ -286,20 +287,22 @@ void PlayerView::loadExeBanks() {
     if (pack) {
         if (!files.mapped(kLangBanks, kLangBanksSize)) files.zero(kLangBanks, kLangBanksSize);
         uint32_t at = kLangBanks;
+        auto putData = [&](const char* name, const std::vector<uint8_t>& d, uint32_t& field) {
+            if (at + d.size() > kLangBanks + kLangBanksSize) {
+                SDL_Log("lang: %s does not fit the pack's bank area: Japanese", name);
+                return;
+            }
+            files.map(at, d);
+            field = at;
+            at = (at + uint32_t(d.size()) + 3u) & ~3u;
+        };
         auto put = [&](const char* name, uint32_t& field) {
             const std::string f = "exe/" + std::string(name) + ".bin";
             if (!pack->has(f)) {
                 SDL_Log("lang: %s missing in %s: Japanese", f.c_str(), pack->id().c_str());
                 return;
             }
-            const auto d = pack->file(f);
-            if (at + d.size() > kLangBanks + kLangBanksSize) {
-                SDL_Log("lang: %s does not fit the pack's bank area: Japanese", f.c_str());
-                return;
-            }
-            files.map(at, d);
-            field = at;
-            at = (at + uint32_t(d.size()) + 3u) & ~3u;
+            putData(f.c_str(), pack->file(f), field);
         };
         put("item_names", b.names);
         put("item_descs", b.descs);
@@ -324,7 +327,8 @@ void PlayerView::loadExeBanks() {
         put("equip_sort", b.equipSort);
         put("equip_body", b.equipBody);
         put("shop", b.shop);
-        put("shop_prices", b.shopPrices);
+        // (the prices have no words: the digits' places and the zenny sign, in the text's own font)
+        putData("shop_prices", od::port::shopPriceStrings(od::lang::pcScript(language)), b.shopPrices);
         // the load / save menus (game/save_menus) and fb 44's place names: the PS1 memory-card screens' banks
         uint32_t sys = 0, load = 0, save = 0, places = 0;
         put("system", sys);
@@ -376,6 +380,12 @@ void PlayerView::loadExeBanks() {
         std::vector<uint8_t> w;
         if (latinPack && pack->has("widths.bin")) w = pack->file("widths.bin");
         od::port::setPs1Widths(w.size() >= 256 ? w.data() : nullptr, w.size() > 256 ? w[256] : 0x6b);
+    }
+    if (latinPack) {
+        const od::port::MenuBanks exe = od::port::exeMenuBanks();
+        for (const auto [bank, own] : {std::pair{b.help, exe.help}, {b.itemsHelp, exe.itemsHelp}, {b.mapHelp, exe.mapHelp},
+                                       {b.equipHelp, exe.equipHelp}, {b.optHelp, exe.optHelp}})
+            if (bank != own) od::port::fitHelpWindows(bank);
     }
     od::port::setNameBank(b.names);
 }
@@ -837,8 +847,8 @@ void PlayerView::audioTick() {
             const auto pk = mixer->takePeak();
             const auto st = mixer->stats();
             SDL_Log("audio: tick %u peak L %.3f R %.3f | buffers playing %d/%d, streams playing %d/%d | requests %d,"
-                    " voice starts %d, stream starts %d", audioTicks, pk[0], pk[1], st.playingBuffers, st.buffers,
-                    st.playingStreams, st.streams, requests, voiceStarts, streamStarts);
+                    " voice starts %d (%d with reverb), stream starts %d", audioTicks, pk[0], pk[1], st.playingBuffers, st.buffers,
+                    st.playingStreams, st.streams, requests, voiceStarts, soundRec.reverbVoices, streamStarts);
         }
     } catch (const std::exception& e) {
         SDL_Log("audio: %s -- sound logic stopped", e.what());

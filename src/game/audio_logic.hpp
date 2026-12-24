@@ -35,6 +35,10 @@ struct SoundBackend {
     virtual void resume(uint32_t h) { (void)h; }                             // exe 0x40aa70
     // OpenDash: the sound id the buffer's next play sounds (the DualSense haptics pick their sounds by it)
     virtual void voiceSound(uint32_t h, uint16_t id) { (void)h; (void)id; }
+    // OpenDash: whether the buffer's next play goes to the reverb too (the PS1's; the PC port has none)
+    virtual void voiceReverb(uint32_t h, bool on) { (void)h; (void)on; }
+    // OpenDash: the stream is a music: it goes to the reverb too, as the PS1's (the PC's recordings are dry)
+    virtual void streamReverb(uint32_t s) { (void)s; }
     // OpenDash: the buffer's volume as setVolume's, before the SFX master (0..127; the haptics' strength)
     virtual void hapticVolume(uint32_t h, int32_t v) { (void)h; (void)v; }
     // exe 0x40ab60(data, size, loop): an MP3 stream (music slot / voice clip); returns its index
@@ -80,6 +84,9 @@ struct RecordingSoundBackend : SoundBackend {
     void pause(uint32_t h) override;
     void resume(uint32_t h) override;
     void voiceSound(uint32_t h, uint16_t id) override; // forwarded, not recorded
+    void voiceReverb(uint32_t h, bool on) override; // forwarded, not recorded (its count is: reverbVoices)
+    void streamReverb(uint32_t s) override; // forwarded, not recorded
+    int reverbVoices = 0;
     void hapticVolume(uint32_t h, int32_t v) override; // forwarded, not recorded
     uint32_t createStream(std::span<const uint8_t> mp3, uint32_t loop) override;
     void destroyStream(uint32_t s) override;
@@ -217,12 +224,14 @@ inline SoundListener& soundListener() {
 }
 inline SoundMasters& soundMasters() { return soundContext().masters; }
 // SoundContext::stageFlags (exe 0x5d3cf0's flags). Their readers in the exe: 0x50fe62 (bit 0x02), 0x5d3ed0 (0x20),
-// 0x40ddc6 / 0x5d59b0 / 0x5d5a00 (0x80); bit 0x01 is set by many stages and read by none of them
-constexpr uint8_t kSoundStageUnreadBit0 = 0x01;  // stored, never read
+// 0x40ddc6 / 0x5d59b0 / 0x5d5a00 (0x80); bit 0x01 is read by the PS1's only (SLUS 0x8001eda8: the PC port dropped the
+// reverb)
+constexpr uint8_t kSoundStageReverb = 0x01;      // the stage's sound effects go to the reverb
 constexpr uint8_t kSoundStageSilent = 0x02;      // the stage plays no music (no battle music either)
 constexpr uint8_t kSoundStageBattleMusic = 0x04; // the flags' second byte is the battle music
 constexpr uint8_t kSoundStageBanksMuted = 0x20;  // the stage's SFX banks 1 / 2 muted
-constexpr uint8_t kSoundStageSkipEmptyCall = 0x40; // exe 0x5d3cf0 skips its call of exe 0x5d4f30(1) (a bare ret)
+constexpr uint8_t kSoundStageSkipEmptyCall = 0x40; // exe 0x5d3cf0 skips its call of exe 0x5d4f30(1) (a bare ret; the PS1's sets
+                                                   // the reverb's depth again, always the same)
 constexpr uint8_t kSoundStageVoice15Sfx = 0x80;  // voice 15 is an SFX voice too (the stops include it, the music
                                                  // channels' voices exclude it)
 // a stage's flags with its field encounters' battle music

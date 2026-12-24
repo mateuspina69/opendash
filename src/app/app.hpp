@@ -22,6 +22,7 @@
 #include <utility>
 #include <vector>
 
+#include "app/controls_question.hpp"
 #include "app/ghost_view.hpp"
 #include "app/input.hpp"
 #include "app/lobby.hpp"
@@ -43,6 +44,7 @@
 #include "engine/config.hpp"
 #include "engine/pc_data_source.hpp"
 #include "engine/ps1_data_source.hpp"
+#include "game/improvements.hpp"
 #include "game/player/player_input.hpp"
 #include "render/renderer.hpp"
 #include "render/ui_canvas.hpp"
@@ -73,7 +75,6 @@ struct App {
     float cullSign = 1.0f;
     bool forceMenu = false;
     size_t startTick = 0;
-    bool sky2d = false;
     bool noFog = false;
     std::string fogArg; // --fog: over opendash.ini fog=
     std::string weatherArg; // --weather: over opendash.ini weather=
@@ -106,7 +107,6 @@ struct App {
     float toonHighlight = 0.1f, outlineOwnColour = 0.5f; // --toon-highlight, --outline-colour
     // the light of the particles (renderer ParticleLighting; F1 Video, particle_lights=): radius in game units
     bool particleLights = false;
-    int particleLightsArg = -1; // --particle-lights: wins over the file
     float particleLightStrength = 1.5f, particleLightRadius = 400.0f;
     // the experiment of the characters' subdivision (renderer ModelSubdivision; F1 Video, --model-subdivision): 1 = off
     int modelSubdivisionLevel = 1;
@@ -124,8 +124,9 @@ struct App {
     int saveGameArg = -1;  // --savegame N: at the end of --playscript, save to OpenDash's saves/DASH2-0N.DAT
     bool audioArg = true, audioLogArg = false;
     int doorTestArg = -1;    // --doortest k (see PlayerView::doorTest)
-    bool hdArtArg = true;           // --hd-art 0: the containers' pixel art (F1 "paineis HD")
-    bool classicArg = false;        // --classic 1: tank controls + the game's camera (as F1 "controles classicos")
+    bool hdArtArg = false;          // --hd-art 0: the containers' pixel art (F1 "paineis HD")
+    // the improvements the command line sets (--classic, --hd-text, --sun ...): over opendash.ini, never written to it
+    std::map<od::port::ImprovementLine, bool> improvementArgs;
     std::string storySaveArg;       // --story-save N|path|none (see PlayerView::storySave; read-only)
     // a netplay session's co-op test instruments (applied once its world client exists) and the dev world alone's save
     std::vector<std::function<void(class OwnWorldClient&)>> coopSetup;
@@ -231,11 +232,11 @@ struct App {
     PrimPainter menuPainter; // the status sub-screen's packets (game/status_screen)
     HudUi hudUi;
     MissionArt missionArt; // the mission banners in HD in the text's language (app/ui/mission_art)
-    od::FogMode fogMode = od::FogMode::Remaster; // F1 Visual; the room's fog, if it has one
+    od::FogMode fogMode = od::FogMode::Classic; // F1 Visual; the room's fog, if it has one
     float fogDistance = 1.0f;
-    FogSource fogSource = FogSource::OpenDash; // F1 Visual: the fog of a room with no range of its own (the disc's rooms)
-    bool waterRemaster = true; // F1 Video: the underwater look (remaster / the PS1 screen wave)
-    bool weatherRemaster = true; // F1 Video: the snow / blizzard (remaster: in the world / the game's screen quads)
+    FogSource fogSource = FogSource::OpenDash; // F1 Visual: the remaster fog of a room with no range of its own (the disc's rooms)
+    bool waterRemaster = false; // F1 Video: the underwater look (remaster / the PS1 screen wave)
+    bool weatherRemaster = false; // F1 Video: the snow / blizzard (remaster: in the world / the game's screen quads)
     od::weather::Conditions weatherLog; // the weather of the last "precipitation:" log line
     // F1 Video > Neve: the remaster precipitation tuned live, one set for the towns' snow and one for the blizzards
     // (precipitationOf picks by the weather; "copiar valores" puts the shown set on the clipboard): the snow's fall and
@@ -264,7 +265,14 @@ struct App {
     // a netplay session started / ended from the lobby (as the start's: the world client with it); "" or why not
     std::string sessionStart(const NetSettings& net);
     void sessionStop();
-    bool classicControls = false; // F1: the original tank controls + the game's follow camera
+    bool classicControls = true; // the original tank controls + the game's follow camera (improvement ModernControls off)
+    // OpenDash's changes to the game, line by line (app/app_improvements): the switch as it is now, whether this data
+    // and this PC have the line, a change of it (live), the player's (live and written to opendash.ini), all at start
+    bool improvementOn(od::port::ImprovementLine line) const;
+    bool improvementOffered(od::port::ImprovementLine line) const;
+    void switchImprovement(od::port::ImprovementLine line, bool on);
+    void setImprovement(od::port::ImprovementLine line, bool on);
+    void startImprovements();
     std::vector<StageInfo> stages;
     RoomMesh current;
     std::string loadError;
@@ -292,18 +300,19 @@ struct App {
     od::AaQuality aaQuality = od::AaQuality::NativeAA;
     bool vsync = true;
     bool rayTracing = true; // where supported (renderer setRayTracing)
-    SDL_Gamepad* pad = nullptr; // the first gamepad (opened in the loop)
+    SDL_Gamepad* pad = nullptr; // the first gamepad (openPad)
+    void openPad();             // the first one connected, if none is open
     od::port::PadMotors rumbleSent;       // the motors last sent to the gamepad (App::rumble)
     uint64_t rumbleSentAt = 0, rumbleFrameAt = 0;
     uint16_t rumbleFrame = 0;
     bool showMenu = false;
     bool softReset = false;
     size_t animTick = 0, shownTick = 0;
-    bool skyDome = true; // sky layers on a sphere (default) or the original 2D screen-space scroll
-    bool dissolve = true; // F1 Visual / dissolve=: the scenery between the camera and the characters in focus dissolves
+    bool skyDome = false; // sky layers on a sphere or the original 2D screen-space scroll
+    bool dissolve = false; // F1 Visual / dissolve=: the scenery between the camera and the characters in focus dissolves
     bool seeThroughDebug = false; // F1 Visual: the see-through's pieces tinted, the open ones red
     SeeThrough seeThrough;        // which scenery pieces open (app/see_through)
-    bool clearance = true;          // F1 Visual / clearance=: the player's model drawn out of the walls
+    bool clearance = false;         // F1 Visual / clearance=: the player's model drawn out of the walls
     ModelClearance modelClearance;  // (app/model_clearance)
     int browseStage = 0;
 
@@ -330,6 +339,9 @@ struct App {
     void photoLeave();
     // an event while the mode is open, or the one that opens it; true = it was the photo mode's
     bool photoEvent(const SDL_Event& e);
+    ControlsQuestion controlsQuestion; // the first opening's popup
+    bool questionClosing = false;      // answered, its button still down: not the game's
+    bool questionHasInput();           // the popup is open or its button still down
     // the frame's camera from the photo mode's input (updateCamera while it is open)
     void photoCamera();
     // the released buttons of a closed mode: the game runs again (frame, before the ticks)
@@ -387,6 +399,7 @@ struct App {
     void updateCamera();
     void updateScene();
     void drawOverlays();
+    void setTextLanguage(od::lang::Language l); // the text's language, with all that the menus are built from
     void present();
 
     // ---- app/playthrough.cpp --playscript steps: "<ticks> <btn+btn|->", "tp X Y Z YAW", and the playthrough

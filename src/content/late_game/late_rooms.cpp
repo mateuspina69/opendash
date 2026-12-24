@@ -91,11 +91,11 @@ bool lateRoomHelper(RoutineId fn, bool run) {
 
 // ---- the room functions' parts ------------------------------------------------------------------------------------
 
-// ST40 (exe 0x5dd330): the sound's stage flags set to the unread bit 0 in sub 1 (0 elsewhere), the town's weapons in
+// ST40 (exe 0x5dd330): the sound effects' reverb in sub 1 (none elsewhere), the town's weapons in
 // sub 1, else the field's
 void st40WeaponMode() {
     const bool gate = gameState().room == 1;
-    stageSoundFlagsSet(gate ? kSoundStageUnreadBit0 : 0u);
+    stageSoundFlagsSet(gate ? kSoundStageReverb : 0u);
     weaponMode(gate ? kWeaponModeTown : kWeaponModeField);
 }
 // ST4B (exe 0x5de420): the field's weapons in sub 5

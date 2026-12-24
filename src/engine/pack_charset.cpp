@@ -12,6 +12,7 @@ namespace {
 std::vector<uint32_t> gCodepoints;
 std::unordered_map<uint32_t, int> gGlyphOf;
 bool gProportional = false;
+uint32_t gRevision = 0;
 } // namespace
 
 uint32_t fixedCodepoint(int g) {
@@ -22,12 +23,14 @@ uint32_t fixedCodepoint(int g) {
 
 void setPackGlyphs(std::vector<uint32_t> codepoints) {
     gCodepoints = std::move(codepoints);
+    ++gRevision;
     gGlyphOf.clear();
     for (size_t i = 0; i < gCodepoints.size(); ++i)
         if (gCodepoints[i]) gGlyphOf.emplace(gCodepoints[i], kPackGlyphBase + int(i));
 }
 
 bool packGlyphsActive() { return !gCodepoints.empty(); }
+uint32_t packGlyphsRevision() { return gRevision; }
 
 void setPackProportional(bool on) { gProportional = on; }
 bool packProportional() { return gProportional && !gCodepoints.empty(); }

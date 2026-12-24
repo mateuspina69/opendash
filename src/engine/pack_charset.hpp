@@ -22,6 +22,7 @@ uint32_t fixedCodepoint(int g); // 0 = not one of them
 // the active pack's table (empty: none)
 void setPackGlyphs(std::vector<uint32_t> codepoints);
 bool packGlyphsActive();
+uint32_t packGlyphsRevision(); // another number for each setPackGlyphs: a text encoded before is not this pack's
 // OpenDash: a pack of an alphabet (Russian): its glyphs set at the vector font's own advance, not in 12 px cells
 // (font.txt's second line `proportional`); the option markers keep the game's 12 px columns
 void setPackProportional(bool on);

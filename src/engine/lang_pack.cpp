@@ -252,7 +252,6 @@ public:
         makers_["buttons.bin"] = [this] { return cluts(initVram(), kButtonCluts, 4); };
         for (const Ps1ExeBank& b : ps1ExeBanks())
             makers_[std::string("exe/") + b.name + ".bin"] = [this, &b] { return ps1ExeBank(*disc_, b); };
-        makers_["exe/shop_prices.bin"] = [this] { return ps1ShopPrices(*disc_); };
         makers_["exe/quiz_answers.bin"] = [this] { return ps1QuizAnswers(*disc_); };
 
         // art/TITLE.bin: b"ODVR", u32 count, {u16 x, y, w, h, w * h u16} (the rects over TITLE.DAT's)

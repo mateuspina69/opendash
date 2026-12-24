@@ -135,9 +135,11 @@ struct MessageUi {
     // every language shows the same hand; null = the PC glyph
     const Ps1Font* handFont() const;
     // the PC font's ASCII glyph g (0x20..0x7e) set as the Latin HD text (its size, its proportional advance) in the
-    // window text: its code point; 0 = the 12 px cell (no HD text, or not ASCII)
+    // window text: its code point; 0 = the 12 px cell (no HD text nor proportional pack, or not ASCII)
     uint32_t pcLatin(int g) const;
     float pcLatinAdvance(uint32_t cp, float s) const; // its advance (PS1 px)
+    // the code point a PC glyph has in the pack's vector font: a pack's own glyph, a proportional pack's ASCII; 0 = none
+    uint32_t packLetter(int g) const;
     // OpenDash: a proportional pack's glyph g (font.txt `proportional`: Russian): its vector font's advance at the
     // 12 px cell (PS1 px); 0 = not one (a 12 px cell)
     float packAdvance(int g, float s) const;
@@ -179,6 +181,8 @@ struct MessageUi {
               const Ps1Font& F, float limit = -1.0f) const;
     // glyph g of font f at (x, y) on the 320x240 screen, `size` screen pixels
     void glyph(ui::Canvas& cv, int f, int g, float x, float y, float size, float s, ui::Vec2 o, ui::Color col) const;
+    // the PC glyph g (ASCII) of font f where the source has no PC font (the PS1 disc): the PS1 font's, centred in its cell
+    void ps1Ascii(ui::Canvas& cv, int f, int g, float x, float y, float size, float s, ui::Vec2 o, ui::Color col) const;
     // PS1 glyph g at (x, y), 12x12 on the 320x240 screen; SLUS 0x80049b40: g j , . 1 px lower, p q y 2 px
     void glyphPs1(ui::Canvas& cv, int g, float x, float y, float s, ui::Vec2 o, ui::Color col, const Ps1Font* font = nullptr,
                   int colour = 0) const;
@@ -199,6 +203,9 @@ struct MessageUi {
     void draw(ui::Canvas& cv, float width, float height, int pass = -1) const;
     // an OpenDash string (UTF-8) in the PS1 Latin font (the PT-BR pack's: its accents), advance as the window text
     void label(ui::Canvas& cv, const char* t, float x, float y, float s, ui::Vec2 o, ui::Color col) const;
+    void label(ui::Canvas& cv, const char* t, float x, float y, float s, ui::Vec2 o, ui::Color col, const Ps1Font& f) const;
+    // the font of a text in the text's language: its pack's, else the labels'
+    const Ps1Font* wordFont() const { return usePs1 && ps1.tex ? &ps1 : labelFont.tex ? &labelFont : &ps1; }
     // one string of a system bank (no page header, ends fb 1f / ff): the pack font for the Latin packs, else PC glyphs
     // `width` (not null): only measure the Latin string (320 x 240 px)
     void bankText(ui::Canvas& cv, uint32_t bank, int id, float x, float y, float s, ui::Vec2 o,

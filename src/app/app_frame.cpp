@@ -155,7 +155,8 @@ void App::simStep(int gameFrames) {
     if (!(mouse & SDL_BUTTON_LMASK)) captureClick = false;
     const bool fireHeld = captured && (mouse & SDL_BUTTON_LMASK) && !captureClick;
     // a key / button down and up again between two game frames: held for this one (app/main tapLatch)
-    const uint32_t held = pollButtons(pad, playerView.play || titleScreen.active, aimHeld, fireHeld) | tapLatch;
+    const uint32_t held = questionHasInput() ? 0
+                                             : pollButtons(pad, playerView.play || titleScreen.active, aimHeld, fireHeld) | tapLatch;
     tapLatch = 0;
     input.pressed = held & ~input.held;
     input.held = held;
@@ -803,6 +804,13 @@ void App::updateScene() {
     }
 }
 
+void App::setTextLanguage(od::lang::Language l) {
+    playerView.setLanguage(l);
+    // the words, the pack's letters and their widths: the pages the next tick builds are made of them
+    vectorUi.setLanguage(od::lang::uiTextCode(playerView.language));
+    messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack());
+}
+
 void App::drawOverlays() {
     renderer->imguiNewFrame();
     ImGui_ImplSDL3_NewFrame();
@@ -824,7 +832,7 @@ void App::drawOverlays() {
         if (!messageUi.hdTried) messageUi.loadHd(*renderer);
         {
             messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack());
-            playerView.menuVram.setArtPack(playerView.pack);
+            playerView.menuVram.setArtPack(playerView.pack, playerView.labelPack());
         }
         if (!hudUi.tried || hudUi.vramGen != g_roomVramGen) hudUi.load(*renderer); // a new room's VRAM
         if (!playerView.minimapPrims.empty()) { // the minimap (game/minimap): the HUD's entry +0x78, linked after it
@@ -922,7 +930,7 @@ void App::drawOverlays() {
     if (titleScreen.active) { // the 2D screens of the main task / title task + the load menu's windows
         {
             messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack());
-            titleScreen.mv.setArtPack(playerView.pack);
+            titleScreen.mv.setArtPack(playerView.pack, playerView.labelPack());
         }
         titleScreen.uiLang = od::lang::uiTextCode(playerView.language); // the title's pictures by language
         titleScreen.draw(*renderer, canvas, float(width), float(height),
@@ -997,6 +1005,7 @@ void App::drawOverlays() {
         canvas.rectFilled(ui::Vec2(0, 0), ui::Vec2(float(width), float(height)),
                                                       ui::rgba(c, c, c, int(f * 255.0f)));
     }
+    controlsQuestion.draw(*renderer, canvas, vectorUi);
     messageUi.flushHd(*renderer); // the glyphs this frame's text rasterized
     vectorUi.flush(*renderer);
     subtitles.flush(*renderer);

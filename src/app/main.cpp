@@ -95,7 +95,7 @@ void App::frame() {
     }
     handleEvents();
     // the buttons on every rendered frame, the game frames' poll ORs them in (a tap between two of them is not lost)
-    if (!showMenu && photo.gameRuns() && od::port::menuUnified()) tapLatch |= pollButtons(pad, playerView.play || titleScreen.active, false, false);
+    if (!showMenu && photo.gameRuns() && !questionHasInput() && od::port::menuUnified()) tapLatch |= pollButtons(pad, playerView.play || titleScreen.active, false, false);
     now = SDL_GetTicksNS();
     // --shot: a fixed clock (half a sim step per frame) so images are reproducible
     const uint64_t step = ptSpeed > 0 && !playScript.empty() ? kSimStepNs * uint64_t(ptSpeed)
@@ -150,6 +150,24 @@ void App::frame() {
 // is on / off (the PS1 pad's), the high-frequency motor at full; the large one's level on the low-frequency motor.
 // Off while the game's frames do not run (the viewer, a pause, the window in the background); sent when it
 // changes and again every half second (each send lasts a second, so a stalled loop stops it)
+bool App::questionHasInput() {
+    if (questionClosing)
+        questionClosing = pollButtons(pad, true, false, false) != 0 ||
+                          (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) != 0;
+    return controlsQuestion.open || questionClosing;
+}
+
+void App::openPad() {
+    if (pad) return;
+    int count = 0;
+    SDL_JoystickID* ids = SDL_GetGamepads(&count);
+    for (int i = 0; i < count && !pad; ++i) pad = SDL_OpenGamepad(ids[i]);
+    SDL_free(ids);
+    if (!pad) return;
+    SDL_Log("gamepad: %s", SDL_GetGamepadName(pad));
+    SDL_SetGamepadLED(pad, 0x20, 0x60, 0xff); // DualSense / DS4 light bar: Megaman blue
+}
+
 void App::rumble() {
     const uint16_t frame = od::port::gameState().frame;
     if (frame != rumbleFrame) {
@@ -176,6 +194,13 @@ void App::handleEvents() {
         ImGui_ImplSDL3_ProcessEvent(&e);
         notePromptEvent(e); // the device the button prompts show
         if (photoEvent(e)) continue; // the photo mode's (app/app_photo): none of it reaches the game
+        if (controlsQuestion.event(e, window)) {
+            if (const std::optional<bool> modern = controlsQuestion.takeAnswer()) {
+                setImprovement(od::port::ImprovementLine::ModernControls, *modern);
+                questionClosing = true;
+            }
+            continue;
+        }
         const ImGuiIO& io = ImGui::GetIO();
         if (!io.WantCaptureMouse) menuMouse(e); // the mouse on the sub-screens
         if (e.type == SDL_EVENT_QUIT) running = false;
@@ -227,13 +252,7 @@ void App::handleEvents() {
             if (e.key.scancode == SDL_SCANCODE_LEFTBRACKET)
                 reload(stage, (sub + subCount(stage) - 1) % subCount(stage));
         }
-        if (e.type == SDL_EVENT_GAMEPAD_ADDED && !pad) {
-            pad = SDL_OpenGamepad(e.gdevice.which);
-            if (pad) {
-                SDL_Log("gamepad: %s", SDL_GetGamepadName(pad));
-                SDL_SetGamepadLED(pad, 0x20, 0x60, 0xff); // DualSense / DS4 light bar: Megaman blue
-            }
-        }
+        if (e.type == SDL_EVENT_GAMEPAD_ADDED) openPad();
         if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && e.gdevice.which == SDL_GetGamepadID(pad)) {
             SDL_CloseGamepad(pad);
             pad = nullptr;
@@ -275,6 +294,7 @@ void App::handleEvents() {
       // focus or Esc released it; scripted --shot runs never capture
         // a sub-screen (status, shop, lists) shows the pointer: the mouse picks its rows
         const bool capture = playerView.play && !showMenu && windowFocused && !escReleased && shotPath.empty() &&
+                             !controlsQuestion.open &&
                              (!pointerScreen() || photo.active); // the photo mode looks with the mouse
         if (capture && !SDL_GetWindowRelativeMouseMode(window)) {
             SDL_SetWindowRelativeMouseMode(window, true);

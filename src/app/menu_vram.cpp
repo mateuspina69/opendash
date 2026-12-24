@@ -60,7 +60,8 @@ void MenuVram::rebuild() {
     for (auto& [n, f] : l) applyDat(n, std::move(f));
 }
 
-void MenuVram::setArtPack(std::shared_ptr<const od::lang::LangPack> pack) {
+void MenuVram::setArtPack(std::shared_ptr<const od::lang::LangPack> pack, const od::lang::LangPack* labels) {
+    labelPack = labels;
     if (pack == artPack) return;
     artPack = std::move(pack);
     auto l = std::move(loaded);
@@ -70,10 +71,13 @@ void MenuVram::setArtPack(std::shared_ptr<const od::lang::LangPack> pack) {
     for (auto& [n, f] : l) applyDat(n, std::move(f));
 }
 
+static std::string artPath(const std::string& dat) { return "art/" + std::filesystem::path(dat).stem().string() + ".bin"; }
+
+bool MenuVram::packPictures(const od::lang::LangPack* pack, const std::string& dat) { return pack && pack->has(artPath(dat)); }
+
 void MenuVram::packArt(const std::string& name) {
-    if (!artPack) return;
-    const std::string path = "art/" + std::filesystem::path(name).stem().string() + ".bin";
-    if (!artPack->has(path)) return;
+    if (!packPictures(artPack.get(), name)) return;
+    const std::string path = artPath(name);
     try {
         const auto b = artPack->file(path);
         if (b.size() >= 8 && std::memcmp(b.data(), "ODVR", 4) == 0) { // raw VRAM rects {u16 x, y, w, h, w * h u16}
@@ -103,8 +107,11 @@ void MenuVram::packArt(const std::string& name) {
             const int tp = h5[0], u = h5[1], v = h5[2], w = h5[3], h = h5[4];
             if (o + size_t(w) * h > b.size()) break;
             const int px = (tp & 0xf) * 64, py = ((tp >> 4) & 1) * 256;
+            // the special weapon caption's button is a glyph on the PC, its place in the picture empty; the PS1's picture
+            // of the button and its figures 8 and 9 are there: they stay
+            const bool button = od::dataSource().isPs1() && tp == 0x0d && u == 0xc0 && v == 0x60;
             for (int y = 0; y < h; ++y)
-                for (int x = 0; x < w; ++x) {
+                for (int x = button ? 0x10 : 0; x < w; ++x) {
                     const int uu = u + x, hx = px + (uu >> 2), sh = (uu & 3) * 4;
                     uint16_t cur = vram.pixel(hx, py + v + y);
                     cur = uint16_t((cur & ~(0xf << sh)) | (b[o + size_t(y) * w + x] & 0xf) << sh);
@@ -118,11 +125,14 @@ void MenuVram::packArt(const std::string& name) {
     }
 }
 
+bool MenuVram::languagePicture(const od::lang::LangPack* pack) { return !pack || pack->has("art/SUBSCN06.bin"); }
+
 void MenuVram::art() {
     namespace ma = od::menuart;
-    const bool packOptions = artPack && artPack->has("art/SUBSCN06.bin"); // the pack's own pictures of the options page
     std::vector<ma::Glyph> g;
-    if (!artPack) { // Japanese: the captions of OpenDash's rows in the PC font
+    auto ps1Font = [](const od::lang::LangPack* p) { return p && p->has("font.bin") && p->has("widths.bin"); };
+    const od::lang::LangPack* fontPack = ps1Font(artPack.get()) ? artPack.get() : nullptr;
+    if (!fontPack) { // Japanese, a pack in the PC's format: the captions of OpenDash's rows in the PC font, as the page's
         if (font.empty() && !fontDat.empty()) {
             try {
                 const od::GameFile init = od::dataSource().gameFile(fontDat);
@@ -135,7 +145,11 @@ void MenuVram::art() {
                 SDL_Log("menu art: %s", e.what());
             }
         }
-        if (font.empty()) return;
+        // (the PS1 disc has no PC font: its page is in English, OpenDash's captions in the labels' pack font)
+        if (font.empty() && ps1Font(labelPack)) fontPack = labelPack;
+        if (font.empty() && !fontPack) return;
+    }
+    if (!fontPack) {
         for (const uint32_t c : {0xbau, 0xadu, 0xbbu}) g.push_back(ma::pcGlyph(font, c)); // げんご
         ma::caption(vram, 7, ma::kCellLanguage.u, ma::kCellLanguage.v, ma::kCellWidth, g);
         g.clear();
@@ -144,31 +158,39 @@ void MenuVram::art() {
         return;
     }
     // a pack with the PS1 message font (the disc's, or an installed one): OpenDash's cells in its language
-    if (!artPack->has("font.bin") || !artPack->has("widths.bin")) return;
     try {
-        const std::vector<uint8_t> page = artPack->file("font.bin"), widths = artPack->file("widths.bin");
+        const std::vector<uint8_t> page = fontPack->file("font.bin"), widths = fontPack->file("widths.bin");
         const int lang = od::port::optionsHost().language ? od::port::optionsHost().language() : 1;
         struct Text {
             ma::Cell cell;
             uint16_t tpage;
             const char* en;
             const char* pt;
+            const char* word = nullptr; // the UI language's own (assets/ui/text)
         };
         constexpr uint16_t kOptionsTpage = 7;
-        static constexpr Text kTexts[] = {{ma::kCellLanguage, kOptionsTpage, "Language", "Idioma"},
-                                          {ma::kCellKeys[0], kOptionsTpage, "Pad", "Controle"},
-                                          {ma::kCellKeys[1], kOptionsTpage, "Keys", "Teclado"},
-                                          {ma::kCellKeys[2], kOptionsTpage, "Mouse", "Mouse"},
+        constexpr int kCellSpace = 5; // the message font's space is a whole cell (12): two words would not fit a caption
+        static constexpr Text kTexts[] = {{ma::kCellKeys[0], kOptionsTpage, "Pad", "Pad", "cell.pad"},
+                                          {ma::kCellKeys[1], kOptionsTpage, "Keys", "Teclas", "cell.keys"},
+                                          {ma::kCellKeys[2], kOptionsTpage, "Mouse", "Mouse", "cell.mouse"},
                                           {ma::kCellTitle, ma::kTitleCellTpage, od::port::kTitleCaptionLatin[1],
                                            od::port::kTitleCaptionLatin[2]}};
+        // the key configuration's devices are cells only where the source has no picture of them (game/status_options): the
+        // PC's page has its d-pad there
+        const bool keyCells = !od::dataSource().hasTable({od::TableId::StatusOptionsKeyConfigValues, 0});
         for (const Text& t : kTexts) {
-            if (packOptions && t.tpage == kOptionsTpage) continue;
+            const bool key = t.word != nullptr;
+            if (key && !keyCells) continue;
             g.clear();
-            for (const uint8_t c : od::lang::ps1Encode(lang == 2 ? t.pt : t.en)) g.push_back(ma::ps1Glyph(page, widths, c));
+            const char* own = key && od::port::optionsHost().uiWord ? od::port::optionsHost().uiWord(t.word) : nullptr;
+            for (const uint8_t c : od::lang::ps1Encode(own ? own : lang == 2 ? t.pt : t.en)) {
+                g.push_back(ma::ps1Glyph(page, widths, c));
+                if (od::lang::ps1GlyphSpace(c)) g.back().advance = kCellSpace;
+            }
             ma::caption(vram, t.tpage, t.cell.u, t.cell.v, ma::kCellWidth, g);
         }
     } catch (const std::exception& e) {
-        SDL_Log("menu art (%s): %s", artPack->id().c_str(), e.what());
+        SDL_Log("menu art (%s): %s", fontPack->id().c_str(), e.what());
     }
 }
 

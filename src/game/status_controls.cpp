@@ -9,6 +9,7 @@
 #include "game/items.hpp"
 #include "game/menu_banks.hpp"
 #include "game/menu_draw.hpp"
+#include "game/menu_words.hpp"
 #include "game/menu_pointer.hpp"
 #include "game/message.hpp"
 #include "game/player/player_input.hpp"
@@ -492,8 +493,9 @@ void pageDraw(StatusScreen& s, int k, int chosen) {
     const size_t c = otOpen(kOtRows);
     otDrawMode(c, kRowMode);
     labelNext(kLblPageTitle, uint16_t(k));
-    if (k <= 2) otSprite(c, 0x78, 0x10, kPageTitleArt, 0x50, 0x10);
-    else if (k == 3) otSprite(c, 0x70, 0x10, kPageTitleArt, 0x60, 0x10);
+    // (the PS1's equipment title is as wide as the options': SUBSCN.BIN 0x801d82d4)
+    if (k <= 1 || (k == 2 && !ps1Pictures("SUBSCN03.DAT"))) otSprite(c, 0x78, 0x10, kPageTitleArt, 0x50, 0x10);
+    else if (k <= 3) otSprite(c, 0x70, 0x10, kPageTitleArt, 0x60, 0x10);
     otDrawMode(c, kRowMode);
     const PageFrame& f = statusPageFrames[size_t(k)];
     frameDraw(f.x, f.y, f.w, f.h, kFrameRinged);

@@ -376,6 +376,14 @@ int voiceSteal(Start& s, uint8_t mix) {
     return 0;
 }
 
+// The PS1's banks mark every sound for the reverb (the tone's byte +5, read by SLUS 0x8001ed98) but these of the common
+// bank -- the menus' -- and a few of stages without it (ST09, ST0E, ST32)
+bool markedForReverb(uint8_t slot, uint8_t entry) {
+    constexpr uint8_t kCommonBank = 0, kFirstMarked = 9;
+    return slot != kCommonBank ||
+           (entry >= kFirstMarked && entry != 35 && entry != 36 && entry != 39 && entry != 40);
+}
+
 // exe 0x5d4760(ctx, start): the voice started on its bank entry (a loop request: its loop voice sounding, silent)
 void startVoice(const Start& s) {
     const SfxBank& bank = sfxBanks().banks[s.slot];
@@ -391,6 +399,7 @@ void startVoice(const Start& s) {
     const uint8_t vol = e.volume;
     SoundContext& ctx = soundContext();
     be().voiceSound(v.buffer, ctx.request.id);
+    be().voiceReverb(v.buffer, (ctx.stageFlags & kSoundStageReverb) != 0 && markedForReverb(s.slot, s.entry));
     if (ctx.request.kind == uint16_t(SoundRequestKind::Loop)) {
         LoopVoices& loops = loopVoices();
         const uint32_t k = uint32_t(s.voice) - kFirstLoopVoice;
@@ -785,6 +794,13 @@ void RecordingSoundBackend::setFrequency(uint32_t h, uint32_t f) {
 void RecordingSoundBackend::stop(uint32_t h) {
     calls.push_back({SoundCall::Stop, h, 0});
     if (next) next->stop(h);
+}
+void RecordingSoundBackend::voiceReverb(uint32_t h, bool on) {
+    if (on) ++reverbVoices;
+    if (next) next->voiceReverb(h, on);
+}
+void RecordingSoundBackend::streamReverb(uint32_t s) {
+    if (next) next->streamReverb(s);
 }
 void RecordingSoundBackend::voiceSound(uint32_t h, uint16_t id) {
     if (next) next->voiceSound(h, id);
@@ -1459,6 +1475,7 @@ void loadMp3Slot(std::span<const uint8_t> seg, uint32_t slot, uint32_t loop) {
     s.size = uint32_t(seg.size());
     s.loop = loop;
     s.stream = be().createStream(seg, loop);
+    be().streamReverb(s.stream);
 }
 
 // ---- voice clips ---------------------------------------------------------------------------------------------------

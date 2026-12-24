@@ -57,10 +57,10 @@ constexpr uint8_t kBattleMusicSt48 = 0x3a;
 // the stage sound flags (kSoundStage*)
 constexpr uint32_t kStageSoundPlain = 0;
 constexpr uint32_t kStageSoundIsland = kSoundStageVoice15Sfx;
-constexpr uint32_t kStageSoundNinoRuin = kSoundStageVoice15Sfx | kSoundStageUnreadBit0;
+constexpr uint32_t kStageSoundNinoRuin = kSoundStageVoice15Sfx | kSoundStageReverb;
 constexpr uint32_t kStageSoundNinoRuinMachine = kStageSoundNinoRuin | kSoundStageSkipEmptyCall;
-constexpr uint32_t kStageSoundSubruinD = kSoundStageSkipEmptyCall | kSoundStageUnreadBit0;
-constexpr uint32_t kStageSoundSilentUnread = kSoundStageSilent | kSoundStageUnreadBit0;
+constexpr uint32_t kStageSoundSubruinD = kSoundStageSkipEmptyCall | kSoundStageReverb;
+constexpr uint32_t kStageSoundSilentReverb = kSoundStageSilent | kSoundStageReverb;
 constexpr uint32_t kStageSoundBattleRuin = soundStageBattleMusic(kBattleMusicRuin);
 constexpr uint32_t kStageSoundBattleSquare = soundStageBattleMusic(kBattleMusicSquare);
 constexpr uint32_t kStageSoundBattleSt48 = soundStageBattleMusic(kBattleMusicSt48);
@@ -115,7 +115,7 @@ void stageMusic() {
         else if (story == 0xf && storyFlag(kFlagSt0eEvent)) stageSoundStart(kMusicSt0eEvent, kStageSoundPlain);
         else stageSoundStart(kMusicSt0dSt0e, kStageSoundBattleRuin);
         break;
-    case 0x0f: stageSoundStart(kMusicFirstRuin, kSoundStageUnreadBit0); break; // exe 0x5d7b30
+    case 0x0f: stageSoundStart(kMusicFirstRuin, kSoundStageReverb); break; // exe 0x5d7b30
     case 0x10: case 0x11: case 0x1d: // exe 0x5d7cb0 / 0x5d7eb0 / 0x5d9460
         if (story >= 2) {
             stageSoundStart(kMusicIslandClear, kStageSoundIsland);
@@ -124,9 +124,9 @@ void stageMusic() {
             soundPlayFlatForced(kSoundStormAmbience); // exe 0x5d5260
         }
         break;
-    case 0x12: case 0x13: stageSoundStart(kMusicMandaRuin, kSoundStageUnreadBit0); break; // exe 0x5d80b0 / 0x5d8230
+    case 0x12: case 0x13: stageSoundStart(kMusicMandaRuin, kSoundStageReverb); break; // exe 0x5d80b0 / 0x5d8230
     case 0x14: // exe 0x5d83b0
-        stageSoundStart(kNoMusic, kSoundStageUnreadBit0);
+        stageSoundStart(kNoMusic, kSoundStageReverb);
         soundPlayMusicWithFade(kMusicMandaRuin, kMandaMusicChannelArg, kStageMusicFadeEntry, kMusicRequestFullVolume);
         break;
     case 0x15: case 0x16: stageSoundStart(kMusicSt15St16, kStageSoundPlain); break; // exe 0x5d8540 / 0x5d8710
@@ -175,9 +175,9 @@ void stageMusic() {
     case 0x24: stageSoundStart(kMusicPokte, kStageSoundPlain); break; // exe 0x5da0b0
     case 0x25: stageSoundStart(story >= 4 ? kMusicPokteTank : kNoMusic, kStageSoundPlain); break; // exe 0x5da2b0
     case 0x26: case 0x27: case 0x34: // exe 0x5da470 / 0x5da5f0 / 0x5dbb80
-        stageSoundStart(kMusicSaulKada, kSoundStageUnreadBit0);
+        stageSoundStart(kMusicSaulKada, kSoundStageReverb);
         break;
-    case 0x28: stageSoundStart(kMusicSaulKada, kStageSoundSilentUnread); break; // exe 0x5da790
+    case 0x28: stageSoundStart(kMusicSaulKada, kStageSoundSilentReverb); break; // exe 0x5da790
     case 0x29: // exe 0x5da930
         if (story <= 0xc) {
             stageSoundStart(kNoMusic, kStageSoundPlain);
@@ -199,9 +199,9 @@ void stageMusic() {
         stageSoundStart(kNoMusic, kStageSoundPlain);
         ruinMusic(kMusicRequestQuiet);
         break;
-    case 0x2d: case 0x2e: stageSoundStart(kMusicSubruin, kSoundStageUnreadBit0); break; // exe 0x5db070 / 0x5db200
+    case 0x2d: case 0x2e: stageSoundStart(kMusicSubruin, kSoundStageReverb); break; // exe 0x5db070 / 0x5db200
     case 0x2f: // exe 0x5db390
-        stageSoundStart(kNoMusic, kStageSoundSilentUnread);
+        stageSoundStart(kNoMusic, kStageSoundSilentReverb);
         soundPlayMusicWithFade(kMusicSubruin, kSubruinMusicChannelArg, kStageMusicFadeEntry, kMusicRequestFullVolume);
         break;
     case 0x32: stageSoundStart(kMusicQuiz, kStageSoundPlain); break; // exe 0x5db860
@@ -209,9 +209,9 @@ void stageMusic() {
         stageSoundStart(storyFlag(kFlagSt33Late)      ? kMusicSaulKada
                         : storyFlag(kFlagSt33Started) ? kMusicSt33
                                                       : kMusicSt33Start,
-                        kSoundStageUnreadBit0);
+                        kSoundStageReverb);
         break;
-    case 0x35: stageSoundStart(sub == 2 ? kMusicNinoRuin : kNoMusic, kSoundStageUnreadBit0); break; // exe 0x5dbf80
+    case 0x35: stageSoundStart(sub == 2 ? kMusicNinoRuin : kNoMusic, kSoundStageReverb); break; // exe 0x5dbf80
     case 0x36: // exe 0x5dc110
         stageSoundStart(kMusicNinoRuin,
                         storyFlag(kFlagSt36Quiet) && sub != 0xd ? kStageSoundNinoRuinMachine : kStageSoundNinoRuin);
@@ -241,20 +241,20 @@ void stageMusic() {
         stageSoundStart(kNoMusic, kStageSoundPlain);
         soundPlayMusicWithFade(kMusicSt40, kSt40MusicChannelArg, kStageMusicFadeEntry, kMusicRequestHeldDip);
         break;
-    case 0x41: case 0x42: stageSoundStart(kMusicSt41St42, kSoundStageUnreadBit0); break; // exe 0x5dd430 / 0x5dd5b0
+    case 0x41: case 0x42: stageSoundStart(kMusicSt41St42, kSoundStageReverb); break; // exe 0x5dd430 / 0x5dd5b0
     case 0x43: case 0x44: case 0x45: case 0x58: // exe 0x5dd730..
-        stageSoundStart(kMusicLateField, kSoundStageUnreadBit0);
+        stageSoundStart(kMusicLateField, kSoundStageReverb);
         break;
     case 0x46: stageSoundStart(kNoMusic, kSoundStageBanksMuted); break; // exe 0x5ddbb0
     case 0x47: // exe 0x5ddd10
         stageSoundStart(story == 1 && !storyFlag(kFlagSt47Scene) ? kNoMusic : kMusicSt0cSt47, kStageSoundPlain);
         break;
     case 0x48: stageSoundStart(kMusicSt48, kStageSoundBattleSt48); break; // exe 0x5ddea0
-    case 0x4a: case 0x55: stageSoundStart(kMusicSt4aSt55, kSoundStageUnreadBit0); break; // exe 0x5de1b0 / 0x5df540
-    case 0x4c: stageSoundStart(kMusicSt4c, kSoundStageUnreadBit0); break; // exe 0x5de500
-    case 0x4d: stageSoundStart(kMusicSubruinA, kSoundStageUnreadBit0); break; // exe 0x5de680
-    case 0x4e: case 0x51: stageSoundStart(kMusicSubruinB, kSoundStageUnreadBit0); break; // exe 0x5de8a0 / 0x5def60
-    case 0x4f: stageSoundStart(kMusicSubruinC, kSoundStageUnreadBit0); break; // exe 0x5deac0
+    case 0x4a: case 0x55: stageSoundStart(kMusicSt4aSt55, kSoundStageReverb); break; // exe 0x5de1b0 / 0x5df540
+    case 0x4c: stageSoundStart(kMusicSt4c, kSoundStageReverb); break; // exe 0x5de500
+    case 0x4d: stageSoundStart(kMusicSubruinA, kSoundStageReverb); break; // exe 0x5de680
+    case 0x4e: case 0x51: stageSoundStart(kMusicSubruinB, kSoundStageReverb); break; // exe 0x5de8a0 / 0x5def60
+    case 0x4f: stageSoundStart(kMusicSubruinC, kSoundStageReverb); break; // exe 0x5deac0
     case 0x50: stageSoundStart(kMusicSubruinD, kStageSoundSubruinD); break; // exe 0x5ded00
     default: // 00 02 03 0A 1C 30 31 39 3A 49 4B 52 53 54 56 57 59 5A 5B 5C: no music
         stageSoundStart(kNoMusic, kStageSoundPlain);

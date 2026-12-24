@@ -81,6 +81,11 @@ struct OptionsHost {
     std::function<void(int)> setTextSize;
     // OpenDash's improvements row (state 0x16, before "defaults"): a line's switch; a change: apply + persist
     std::function<bool(ImprovementLine)> improvement;
+    std::function<bool(ImprovementLine)> improvementOffered; // whether this data and this PC have the line
+    std::function<bool(const char* dat)> packPictures; // the language pack has its own pictures of the DAT (as the PC's)
+    std::function<bool(const char* dat)> readablePictures; // the DAT's captions are in the language (or drawn in HD)
+    std::function<float(uint16_t glyph)> glyphWidth; // a PC glyph's advance in a text (px): 12, or a proportional pack's
+    std::function<bool()> languagePicture; // the language row's caption is a picture of the menu art (else: text)
     std::function<void(ImprovementLine, bool)> setImprovement;
     std::function<bool()> rumble;           // exe 0x409f80: a pad that can vibrate
     std::function<int()> padPressed;        // exe 0x40a0f0: pad button 1..10 down now, 0 = none
@@ -111,6 +116,8 @@ struct OptionsHost {
     std::function<void(uint32_t type, uint8_t param)> fade; // exe 0x53f6b0 (the title's options)
 };
 OptionsHost& optionsHost();
+// the width of PC glyphs in a text (px)
+float glyphsWidth(const uint16_t* glyphs, size_t count);
 // OpenDash: the next options page opens straight on its Extras list and leaves to the title (the title's Extras row)
 void optionsOpenExtras();
 // OpenDash: the Extras' sound test is up (its bar: circle Play, cross Stop -- ScreenPrim kLblMenuBar arg 1)

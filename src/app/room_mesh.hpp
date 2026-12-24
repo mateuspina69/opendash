@@ -226,13 +226,13 @@ extern int g_stageDatsStage;
 // Megaman posed by the game's own pose code (od::port::playerPose) on an image of its player struct.
 // Until the M2 player logic lands, the animation (index k of the table at PS1 0x113a00 = player +0xa2)
 // and its frame (*(player +0x98)) are chosen directly -- a viewer for the 42 player animations.
-// The fog the renderer gets for a room. Classic = the original's (fully fogged at fogEnd: right for a PS1 draw distance,
-// it hides most of a room here). Remaster: exponential height fog from the original's colour and distances; the dense
+// The fog the renderer gets for a room. Classic = the data's own: the PC version's table fog (fully fogged at fogEnd, the
+// sky clear behind it), none from the disc (the PS1 fogs only its dungeons, darkDungeons). Remaster: exponential height fog from the original's colour and distances; the dense
 // fog of the snowing town (ST08 / 09 / 0B: end 0.3 of the depth range, the others 0.5..0.8) stays heavy but softer,
 // elsewhere a light haze -- about a third at the original's end, at most maxOpacity, thinner up high (towers and
 // cliffs stay visible), thicker in valleys. distance scales the remaster distances (F1 Visual, fog_distance=).
-// The fog of a room whose record has no range of its own (the disc's: the PS1 fogs only its dungeons): none as on the
-// PS1, or OpenDash's fog per room (its own table, room_mesh.cpp kRoomFog)
+// The remaster fog of a room whose record has no range of its own (the disc's): none as on the PS1, or OpenDash's fog
+// per room (its own table, room_mesh.cpp kRoomFog)
 enum class FogSource { Ps1, OpenDash };
 od::Fog fogFor(const RoomMesh& mesh, od::FogMode mode, float distance, FogSource source);
 

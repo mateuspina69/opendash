@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
 
 namespace od::port {
 
@@ -45,5 +46,7 @@ uint32_t keyConfigListsBank();
 uint32_t langBank(uint32_t bank);
 // the shop list's price strings: kShopPriceStrings strings of kShopPriceStringSize bytes from MenuBanks::shopPrices
 constexpr uint32_t kShopPriceStrings = 7, kShopPriceStringSize = 0xc;
+// the strings themselves: the digits' places empty, the zenny sign of the PC's font or the PS1's
+std::vector<uint8_t> shopPriceStrings(bool pcFont);
 
 } // namespace od::port

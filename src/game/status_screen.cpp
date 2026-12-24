@@ -6,6 +6,7 @@
 #include "game/dat_names.hpp"
 #include "game/status_screen_state.hpp"
 
+#include <array>
 #include <algorithm>
 #include <cstdio>
 
@@ -21,6 +22,7 @@
 #include "game/menu_art.hpp"
 #include "game/menu_banks.hpp"
 #include "game/menu_draw.hpp"
+#include "game/menu_words.hpp"
 #include "game/message.hpp"
 #include "game/message_state.hpp"
 #include "game/player/player_input.hpp"
@@ -139,6 +141,19 @@ constexpr uint32_t kStatusTitleArt = 0x7f10c890, kStatusLocationArt = 0x7f10d890
 constexpr uint32_t kGaugeCapacityArt = 0x7f105888, kGaugeLifeArt = 0x7f105880;
 constexpr uint32_t kStatusIconArt = 0x7f9300c0; // + the effect's v (0x20 + k * 0x10) << 8
 constexpr uint32_t kWeaponSwapArt = 0x7f1260c0, kWeaponLifterArt = 0x7f1270d0;
+// the PS1's (SLUS_011.40 0x8004f9f0): the captions and the button are in its tile map, darker over it with no special
+// weapon in hand; its figures are pictures; its bar starts 16 texels further in the texture
+constexpr uint32_t kPs1DigitArt = 0x7f116880, kPs1MenuBarArt = 0x7f100010; // + the figure * 8
+constexpr int kPs1DigitW = 8, kPs1DigitH = 0x10, kPs1ZennyY = 0x4e, kPs1TimeY = 0x66;
+constexpr int kPs1TimeX[6] = {0x76, 0x82, 0x96, 0xa2, 0xb6, 0xc2};
+struct ArtAt {
+    int16_t x, y;
+    uint32_t uv;
+    int16_t w, h;
+};
+constexpr ArtAt kPs1ButtonArt[2] = {{0x68, 0x98, 0x7f9060c0, 0x10, 8}, {0x68, 0xa0, 0x7f9078c0, 0x10, 8}};
+constexpr ArtAt kPs1WeaponArt[3] = {
+    {0x78, 0x98, 0x7f1260d8, 0x28, 0x10}, {0xa0, 0x98, 0x7f1270d0, 0x30, 0x10}, {0xd0, 0x98, 0x7f106070, 6, 0x10}};
 constexpr uint32_t kMenuBarArt = 0x7f100000, kLeftTabArt = 0x7f100080, kRightTabArt = 0x7f1000c0;
 constexpr uint16_t kPanelMode = 0x20d, kTabMode = 7, kBackdropTileMode = 0x0d;
 constexpr uint16_t kRowCursorClut = 0x7f13, kRowClut = 0x7f12;
@@ -165,15 +180,49 @@ RowArtRecord panelRowArt(int k) {
     return e;
 }
 
+constexpr const char* kPanelDat = "GAME.DAT";
+// the DAT's captions as words from here to the flush: its pictures are not in the language (game/menu_words)
+void captionWords(const char* dat) { labelWords(optionsHost().readablePictures && !optionsHost().readablePictures(dat)); }
+// a picture of the PS1's where the vector UI draws another primitive (ScreenPrim::hdOnly)
+void ps1Sprite(size_t c, const ArtAt& a, uint32_t colour = kNeutral) {
+    labelNext(kLblNone2);
+    otSprite(c, a.x, a.y, a.uv, a.w, a.h, colour);
+}
+// a figure of the panel: the PC's glyph, the PS1's picture
+void panelDigit(size_t c, int x, int y, int ps1X, int ps1Y, uint32_t digit) {
+    const bool ps1 = dataSource().isPs1();
+    if (ps1) ps1Sprite(c, {int16_t(ps1X), int16_t(ps1Y), kPs1DigitArt + digit * 8, kPs1DigitW, kPs1DigitH});
+    otGlyph(c, x, y, uint16_t(digit + 0x30));
+    otLast(c).hdOnly = ps1;
+}
+// the "confirm / cancel" bar of the DAT's page
+void menuBarDraw(size_t c, const char* dat, uint16_t arg = 0) {
+    const bool ps1 = ps1Pictures(dat);
+    if (ps1 && !labelWords()) ps1Sprite(c, {0x68, 0xd0, kPs1MenuBarArt, 0x70, 0x10});
+    labelNext(kLblMenuBar, arg);
+    otSprite(c, 0x68, 0xd0, kMenuBarArt, 0x80, 0x10);
+    otLast(c).hdOnly = ps1;
+}
+// the PS1 tile map's cells under the pack's captions (the PC's map is empty there): "status", "location", the weapon's;
+// under words, "status" without its rings and "location" (the weapon's go on its strip)
+bool captionCell(int column, int row, bool words) {
+    const int ring = words ? 2 : 0;
+    return ((row == 2 || row == 3) && column >= 14 + ring && column < 26 - ring) ||
+           (row == 4 && column >= 17 && column < 23) || (!words && (row == 19 || row == 20) && column >= 15 && column < 27);
+}
+
 // exe 0x5e7920: the panel's tile map and the "status" / "location" captions, in kOtFrames
 void panelTileMapDraw() {
     const PanelTileMap map;
+    const bool ps1 = ps1Pictures(kPanelDat), overPs1 = dataSource().isPs1() && (!ps1 || labelWords());
     const size_t c = otOpen(kOtFrames);
     otDrawMode(c, uint16_t(map.tpage | 0x200));
     labelNext(kLblStatusTitle);
     otSprite(c, 0x70, 0x10, kStatusTitleArt, 0x60, 0x10);
+    otLast(c).hdOnly = ps1;
     labelNext(kLblStatusLocation);
     otSprite(c, 0x88, 0x20, kStatusLocationArt, 0x30, 0x10);
+    otLast(c).hdOnly = ps1;
     const int cols = map.columns, rows = map.rows;
     const bool small = map.tileSize == 8;
     const int sh = small ? 3 : 4;
@@ -186,8 +235,11 @@ void panelTileMapDraw() {
             int mapRow = r;
             if (grown && k < kBoxColumns && r >= kBoxGrowAfter && r < kBoxGrowEnd)
                 mapRow = r < kBoxGrowAfter + kBoxGrowRows ? kBoxGrowAfter - 1 : r - kBoxGrowRows;
-            const uint8_t i = map.mapByte(uint32_t(mapRow * cols + k));
+            // (the box's edge under "location" has the foot of its letters in the PS1's picture: a pack's has the plain edge)
+            const int column = overPs1 && mapRow == 5 && k >= 17 && k < 23 ? 16 : k;
+            const uint8_t i = map.mapByte(uint32_t(mapRow * cols + column));
             if (small && i == 0) continue;
+            if (overPs1 && captionCell(k, mapRow, labelWords())) continue;
             otSprite(c, k << sh, r << sh, map.tile(i), 1 << sh, 1 << sh, kNeutral, small ? kSprite8 : kSprite16);
         }
     artEnd();
@@ -215,6 +267,7 @@ void areaNameDraw(uint32_t packed, uint8_t st, uint8_t room) {
 void panelDraw(StatusScreen& s) {
     GameState& g = gameState();
     if (!drawing() || g.frontEnd == kFrontEndTitle || s.switching >= 1) return;
+    captionWords(kPanelDat);
     panelTileMapDraw();
     const size_t c = otOpen(kOtRows);
     otDrawMode(c, kPanelMode);
@@ -233,7 +286,7 @@ void panelDraw(StatusScreen& s) {
         const int32_t d = z / div;
         z %= div;
         div /= 10;
-        otGlyph(c, x, 0x52, uint16_t(d + 0x30));
+        panelDigit(c, x, 0x52, x, kPs1ZennyY, uint32_t(d));
     }
     const uint32_t t = g.playTime;
     const uint32_t hours = t / kFramesPerHour, mins = (t % kFramesPerHour) / kFramesPerMinute,
@@ -241,7 +294,7 @@ void panelDraw(StatusScreen& s) {
     const uint16_t dig[6] = {uint16_t(hours / 10), uint16_t(hours % 10), uint16_t(mins / 10),
                              uint16_t(mins % 10), uint16_t(secs / 10), uint16_t(secs % 10)};
     for (int k = 0; k < 6; ++k)
-        if (k != 0 || dig[0] != 0) otGlyph(c, kTimeX[k], 0x6a, uint16_t(dig[k] + 0x30));
+        if (k != 0 || dig[0] != 0) panelDigit(c, kTimeX[k], 0x6a, kPs1TimeX[k], kPs1TimeY, dig[k]);
     Player& p = player();
     const int maxBars = p.maxHitPoints >> 4;
     int y = 0x75;
@@ -271,15 +324,24 @@ void panelDraw(StatusScreen& s) {
             otSprite(c, 0x110, 0x40 + k * 0x10, kStatusIconArt | uint32_t(0x20 + k * 0x10) << 8, 0x10, 0x10);
     const uint32_t wc = p.weaponMode != 0 ? kNeutral : kDim;
     const uint16_t dim = wc != kNeutral ? 1 : 0;
+    const bool ps1 = dataSource().isPs1(), ps1Captions = ps1Pictures(kPanelDat);
+    if (ps1 && dim) {
+        for (const ArtAt& a : kPs1ButtonArt) ps1Sprite(c, a, kDim);
+        if (ps1Captions)
+            for (const ArtAt& a : kPs1WeaponArt) ps1Sprite(c, a, kDim);
+    }
     labelNext(kLblWeaponSwap, dim);
     otSprite(c, 0x68, 0x98, kWeaponSwapArt, 0x40, 0x10, wc);
+    otLast(c).hdOnly = ps1;
+    if (ps1 && !ps1Captions) ps1Sprite(c, {0x78, 0x98, kWeaponSwapArt + 0x10, 0x30, 0x10}, wc); // past its button
     labelNext(kLblWeaponLifter, dim);
     otSprite(c, 0xa8, 0x98, kWeaponLifterArt, 0x30, 0x10, wc);
+    otLast(c).hdOnly = ps1Captions;
     labelNext(kLblPrompt, uint16_t(12 | dim << 8)); // the triangle
     const uint16_t key = padButtonKey(kPadTriangle); // the button bound to the triangle (exe 0x40a260)
     otGlyph(c, 0x6a, 0x9a, uint16_t(key + 0xf), wc);
-    labelNext(kLblMenuBar);
-    otSprite(c, 0x68, 0xd0, kMenuBarArt, 0x80, 0x10);
+    otLast(c).hdOnly = ps1;
+    menuBarDraw(c, kPanelDat);
     areaNameDraw(textPlace(0x65, 0x2e), g.stage, g.room);
     if (p.activeSpecial >= 0) { // the weapon (a byte)
         bankTextDraw(textPlace(0x65, 0x86), menuBanks().names, itemString(p.activeSpecial), kTextNoRuby | kTextCentred);
@@ -290,6 +352,9 @@ void panelDraw(StatusScreen& s) {
 void pageHeaderDraw(StatusScreen& s) {
     backdropDraw(s.switching);
     if (int8_t(s.page) <= 2 && s.switching < 1) return;
+    const uint8_t file = s.pageDat & kPageDatFileMask;
+    const char* const dat = file >= 1 && file <= std::size(kPageDatFiles) ? kPageDatFiles[file - 1] : kPanelDat;
+    captionWords(dat);
     const size_t c = otOpen(kOtRows);
     otDrawMode(c, kTabMode);
     if (gameState().frontEnd == kFrontEndGame) {
@@ -299,8 +364,7 @@ void pageHeaderDraw(StatusScreen& s) {
         labelNext(kLblPageTab, uint16_t(1 | s.page << 8));
         otSprite(c, 0xf0 + extra, 0x12, kRightTabArt, 0x40, 0x10);
     }
-    labelNext(kLblMenuBar, optionsSoundTestOn() ? 1 : 0); // (OpenDash: the sound test's Play / Stop)
-    otSprite(c, 0x68, 0xd0, kMenuBarArt, 0x80, 0x10);
+    menuBarDraw(c, dat, optionsSoundTestOn() ? 1 : 0); // (OpenDash: the sound test's Play / Stop)
 }
 
 // exe 0x5e7095: the panel's quick switch (triangle): the hand / special weapon switched in the room's weapon mode and
@@ -501,6 +565,13 @@ void menuVramMove(const VramArea& area, int16_t x, int16_t y) {
     std::vector<uint8_t> pixels(area.bytes());
     gVram(area, pixels, false);
     gVram({x, y, area.w, area.h}, pixels, true);
+}
+uint32_t menuClutColour(uint16_t clut, int index) {
+    std::array<uint8_t, 2> px{};
+    if (gVram) gVram({int16_t((clut & 0x3f) * 16 + index), int16_t(clut >> 6), 1, 1}, px, false);
+    const uint32_t c = uint32_t(px[0]) | uint32_t(px[1]) << 8;
+    auto channel = [&](int shift) { return (c >> shift & 0x1f) << 3; }; // (as engine/vram's textures)
+    return channel(0) | channel(5) << 8 | channel(10) << 16;
 }
 void setMenuPlayerFiles(std::function<void()> f) { gPlayerFiles = std::move(f); }
 void requestPlayerFiles() {

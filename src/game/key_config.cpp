@@ -224,7 +224,7 @@ void keyConfigure(StatusScreen& s, uint32_t act, bool capture) {
         if (col == kPadColumn) {
             otDrawMode(c, kOptMode);
             if (art) {
-                labelNext(kLblPadButton, kDpadCode); // HD: the d-pad's prompt (the art's cell is a caption's)
+                labelNext(kLblPadButton, kDpadCode); // HD: the d-pad's prompt
                 otSprite(c, 0x82, 0x3e, kPadStartArt, 0x10, 0x10, kNeutral, kSpriteHalf);
             } else {
                 ownDpadBadge(c, 0x82, 0x3e);

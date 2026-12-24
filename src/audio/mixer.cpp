@@ -14,6 +14,7 @@
 #define DR_MP3_NO_STDIO
 #include "audio/dr_mp3.h"
 #include "audio/music_loops.hpp"
+#include "audio/music_reverb.hpp"
 #include "engine/lang.hpp"
 #include "engine/file_data.hpp"
 #include "engine/ps1_music.hpp"
@@ -43,6 +44,7 @@ struct Mixer::Stream {
     bool primed = false; // a / b hold the first two source frames
     std::vector<float> pending; // decoded, not yet mixed (interleaved stereo at `rate`)
     size_t pendingAt = 0;
+    float reverb = 0.0f;      // how much of its sound goes to the reverb too (streamReverb)
     uint64_t mixedFrames = 0; // OpenDash: output frames played (kRate), pauses excluded: the subtitles' clock
 
     ~Stream() {
@@ -305,6 +307,7 @@ Mixer::Stats Mixer::stats() {
 void Mixer::mix(float* out, int frames) {
     const bool haptics = haptic_ && hapticGain_ > 0.0f;
     if (haptics) hapticBus_.assign(size_t(frames) * 4, 0.0f);
+    reverbBus_.assign(size_t(frames) * 2, 0.0f);
     for (auto& [h, b] : buffers_) {
         if (!b.playing || b.paused || b.pcm.empty()) continue;
         const double step = double(b.freq) / kRate;
@@ -328,6 +331,10 @@ void Mixer::mix(float* out, int frames) {
             const float v = (float(b.pcm[size_t(k)]) * (1.0f - frac) + float(b.pcm[size_t(k1)]) * frac) / 32768.0f;
             out[i * 2] += v * gl;
             out[i * 2 + 1] += v * gr;
+            if (b.reverb) {
+                reverbBus_[size_t(i) * 2] += v * gl;
+                reverbBus_[size_t(i) * 2 + 1] += v * gr;
+            }
             if (hap) {
                 hap[i * 4] += v * hl;
                 hap[i * 4 + 1] += v * hr;
@@ -355,18 +362,38 @@ void Mixer::mix(float* out, int frames) {
             }
             if (!ok) break;
             const float f = float(st->pos);
-            out[i * 2] += (st->al + (st->bl - st->al) * f) * st->gain;
-            out[i * 2 + 1] += (st->ar + (st->br - st->ar) * f) * st->gain;
+            const float l = (st->al + (st->bl - st->al) * f) * st->gain, r = (st->ar + (st->br - st->ar) * f) * st->gain;
+            out[i * 2] += l;
+            out[i * 2 + 1] += r;
+            if (st->reverb > 0.0f) {
+                reverbBus_[size_t(i) * 2] += l * st->reverb;
+                reverbBus_[size_t(i) * 2 + 1] += r * st->reverb;
+            }
             st->pos += step;
         }
         if (!ok) st->playing = false;
     }
+    mixReverb(out, frames);
     for (int i = 0; i < frames * 2; ++i) {
         const float v = std::clamp(out[i] * master_, -1.0f, 1.0f);
         out[i] = v;
         peak_[size_t(i & 1)] = std::max(peak_[size_t(i & 1)], std::fabs(v));
     }
     if (haptics) hapticSend(frames);
+}
+
+void Mixer::mixReverb(float* out, int frames) {
+    static_assert(kRate == 44100); // the SPU's rate, the unit's
+    constexpr int kTail = kRate * 3; // the unit's response is below 16 bits after it
+    for (int i = 0; i < frames; ++i) {
+        const float l = reverbBus_[size_t(i) * 2], r = reverbBus_[size_t(i) * 2 + 1];
+        if (l != 0.0f || r != 0.0f) reverbTail_ = kTail;
+        else if (reverbTail_ == 0) continue;
+        else if (--reverbTail_ == 0) reverb_ = {};
+        const std::array<float, 2> wet = reverb_.next(l, r);
+        out[i * 2] += wet[0];
+        out[i * 2 + 1] += wet[1];
+    }
 }
 
 // FUN_0040a800: v == 0 -> -10000 cB, else ftol(v * (1/127) * 3000 - 3000)
@@ -490,6 +517,23 @@ void Mixer::voiceSound(uint32_t h, uint16_t id) {
         for (const int16_t v : b.pcm) peak = std::max(peak, std::abs(int(v)));
         b.hapticNorm = 32768.0f / float(std::max(peak, 1638)); // at most 20x (a near-silent sample stays faint)
     }
+}
+
+void Mixer::voiceReverb(uint32_t h, bool on) {
+    std::lock_guard<std::mutex> g(lock_);
+    if (auto it = buffers_.find(h); it != buffers_.end()) it->second.reverb = on;
+}
+
+void Mixer::streamReverb(uint32_t s) {
+    std::unique_lock<std::mutex> g(lock_);
+    const auto it = streams_.find(s);
+    if (it == streams_.end()) return;
+    Stream& st = *it->second;
+    if (st.ps1 || st.streamedPcm || st.xa) return; // (the disc's music plays its own; what it streams is dry)
+    g.unlock(); // (the search reads the whole file; only this thread ends a stream)
+    const float level = musicReverbLevel(st.data);
+    g.lock();
+    st.reverb = level;
 }
 
 void Mixer::hapticVolume(uint32_t h, int32_t v) {

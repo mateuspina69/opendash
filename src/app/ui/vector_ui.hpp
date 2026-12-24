@@ -21,6 +21,9 @@ namespace od::app {
 
 // assets/ next to the executable (the build copies opendash/assets there)
 std::filesystem::path assetsDir();
+// the file of a font of the packs in the PC's format (Hong Kong: Noto Sans HK when installed, else the Simplified one,
+// which has the Traditional characters too)
+std::filesystem::path packFontPath(const std::string& name);
 
 struct VectorUi {
     bool enabled = true;
@@ -42,6 +45,8 @@ struct VectorUi {
     // the same, its left at x, shrunk to maxW (window px) when wider; bold: the ExtraBold face
     void textLeft(od::Renderer& r, ui::Canvas& cv, const std::string& t, float x, float y, float px, ui::Color c,
                   float maxW, bool bold = false);
+    // that line's width (window px)
+    float textWidth(od::Renderer& r, const std::string& t, float px, bool bold = false);
     // the caption `key` in this language; null = none (the pixel art stays)
     const std::string* word(const std::string& key) const;
     // OpenDash: pad button `code` (input padButtonDown 1..12, 100 the d-pad) in the options' button style, its left at

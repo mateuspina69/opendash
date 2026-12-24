@@ -16,6 +16,16 @@
 #include "render/render_logic.hpp"
 namespace od::app {
 
+namespace {
+// a line of the improvements (app/app_improvements) as a checkbox: live and saved; true when it changed
+bool improvementBox(App& app, const char* label, od::port::ImprovementLine line) {
+    bool on = app.improvementOn(line);
+    if (!ImGui::Checkbox(label, &on)) return false;
+    app.setImprovement(line, on);
+    return true;
+}
+} // namespace
+
 void App::drawDebugMenu() {
     ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(420, 470), ImGuiCond_FirstUseEver);
@@ -169,7 +179,7 @@ void App::drawDebugMenu() {
                         playerView.enterPlay(current);
                     }
                 }
-                ImGui::Checkbox("controles classicos (camera do jogo, tanque)", &classicControls);
+                improvementBox(*this, "controles com o mouse (desmarcado = camera do jogo, tanque)", od::port::ImprovementLine::ModernControls);
                 if (!classicControls && ImGui::TreeNode("jet skates (camera)")) {
                     auto& st = playerView.skateTune;
                     ImGui::SliderFloat("atraso da camera (s)", &st.chaseSmooth, 0.05f, 1.0f);
@@ -183,7 +193,6 @@ void App::drawDebugMenu() {
                 ImGui::TextDisabled("Enter start, Backspace select. Mouse: mover = camera,");
                 ImGui::TextDisabled("botao esquerdo = atirar/chutar, botao direito = mirar/travar (R2).");
                 ImGui::TextDisabled("Esc / F1 soltam o mouse.");
-                playerView.modern = !classicControls;
                 if (!playerView.playError.empty())
                     ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "%s", playerView.playError.c_str());
                 ImGui::SameLine();
@@ -195,21 +204,14 @@ void App::drawDebugMenu() {
         if (ImGui::BeginTabItem("Melhorias")) { // OpenDash's changes to the game (app/game_improvements)
             using Line = od::port::ImprovementLine;
             const auto item = [&](const char* label, Line line, const char* tip) {
-                bool on = improvementSwitch(cfg, line);
-                if (ImGui::Checkbox(label, &on)) setImprovementSwitch(cfg, line, on);
+                improvementBox(*this, label, line);
                 if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tip);
             };
-            item("melhorias ligadas", Line::All,
-                 "Desmarcado: o jogo se comporta como o original, sem nenhuma das melhorias abaixo\n"
-                 "(no multiplayer vale o do host).");
-            ImGui::BeginDisabled(!cfg.improvements);
             item("atirar andando", Line::MovingFire,
                  "Com o botao de tiro segurado, andar, virar ou parar nao interrompe os tiros.");
-            ImGui::BeginDisabled(!cfg.movingFire); // without it the original's cancel is always there
             item("cancelar a animacao do tiro", Line::ShotCancel,
                  "Um toque para a frente corta o fim da animacao do tiro e o proximo sai antes, como no\n"
-                 "original.");
-            ImGui::EndDisabled();
+                 "original (que sempre tem isso: so conta com 'atirar andando' ligado).");
             item("mira travada firme", Line::SteadyLockOn,
                  "A mira nao trava atraves de paredes e nao se solta quando o Mega Man apanha.");
             item("saida rapida das areas", Line::QuickExits,
@@ -219,8 +221,7 @@ void App::drawDebugMenu() {
                  "Marcado: o fim da saida escurece e a sala seguinte carrega rapido, como nas\n"
                  "outras saidas.");
             item("dungeons escuras", Line::DarkDungeons,
-                 "As salas das dungeons escurecem com a distancia, como no PS1.");
-            ImGui::EndDisabled();
+                 "As salas das dungeons escurecem com a distancia, como no original do PS1.");
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Video")) {
@@ -256,7 +257,7 @@ void App::drawDebugMenu() {
                 ImGui::SeparatorText("Sol");
                 bool changed = ImGui::SliderFloat("direcao", &sunAzimuth, 0.0f, 360.0f, "%.0f graus");
                 changed |= ImGui::SliderFloat("altura", &sunElevation, 5.0f, 90.0f, "%.0f graus");
-                changed |= ImGui::Checkbox("sol no ceu", &sunDiscOn);
+                changed |= improvementBox(*this, "sol no ceu", od::port::ImprovementLine::SunDisc);
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("O disco do sol, com o brilho em volta, na direcao de onde vem a luz.\n"
                                       "So nas salas que tem ceu.");
@@ -276,7 +277,7 @@ void App::drawDebugMenu() {
             if (renderer->sunShadowsSupported()) { // experiment: the sun's shadows (ray-traced, else a shadow map)
                 const bool rt = renderer->rayTracingEnabled();
                 ImGui::SeparatorText(rt ? "Sombras do sol (ray tracing)" : "Sombras do sol (shadow map)");
-                bool changed = ImGui::Checkbox("sombras do sol", &sunOn);
+                bool changed = improvementBox(*this, "sombras do sol", od::port::ImprovementLine::SunShadows);
                 if (!rt) {
                     static const int kSizes[] = {1024, 2048, 4096};
                     static const char* kSizeNames[] = {"1024 (leve)", "2048", "4096 (nitida)"};
@@ -303,7 +304,7 @@ void App::drawDebugMenu() {
                 if (changed) applySun();
                 if (rt) {
                     ImGui::SeparatorText("Oclusao ambiente (experimento, ray tracing)");
-                    ImGui::Checkbox("escurecer cantos e contatos", &occlusionOn);
+                    improvementBox(*this, "escurecer cantos e contatos", od::port::ImprovementLine::Occlusion);
                     if (ImGui::IsItemHovered())
                         ImGui::SetTooltip("Cantos, quinas e o chao sob os personagens perdem a luz do ambiente.\n"
                                           "Funciona com o sol ligado ou desligado, e em salas fechadas.");
@@ -318,7 +319,7 @@ void App::drawDebugMenu() {
             else
                 ImGui::TextDisabled("Sol e oclusao ambiente: GPU sem ray tracing");
             ImGui::SeparatorText("Estilo anime (experimento)");
-            ImGui::Checkbox("luz em faixas nos personagens", &toonOn);
+            improvementBox(*this, "luz em faixas nos personagens", od::port::ImprovementLine::Toon);
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("A luz do sol cai nos personagens em duas faixas chapadas (claro / sombra), sem degrade.\n"
                                   "Segue o sol acima: so aparece com 'sombras do sol' ligado. A ceu aberto a faixa\n"
@@ -339,7 +340,7 @@ void App::drawDebugMenu() {
                     ImGui::SetTooltip("A borda dos personagens acende pelas luzes que existem: o sol no lado iluminado,\n"
                                       "o ceu no que olha para cima, e tiros e explosoes (com a luz das particulas ligada).");
             }
-            ImGui::Checkbox("traco em volta dos personagens", &outlineOn);
+            improvementBox(*this, "traco em volta dos personagens", od::port::ImprovementLine::Outline);
             if (outlineOn) {
                 ImGui::SliderFloat("espessura do traco", &outlineWidth, 0.5f, 5.0f, "%.1f");
                 ImGui::SliderFloat("cor do personagem no traco", &outlineOwnColour, 0.0f, 1.0f, "%.2f");
@@ -348,21 +349,19 @@ void App::drawDebugMenu() {
                 ImGui::Checkbox("traco no cenario tambem", &outlineScenery);
             }
             ImGui::SeparatorText("Bloom (experimento)");
-            ImGui::Checkbox("brilho em volta de tiros e explosoes", &bloomOn);
+            improvementBox(*this, "brilho em volta de tiros e explosoes", od::port::ImprovementLine::Bloom);
             if (bloomOn) ImGui::SliderFloat("forca do bloom", &bloomStrength, 0.0f, 3.0f, "%.2f");
             ImGui::SeparatorText("Modelos subdivididos (experimento)");
             ImGui::SliderInt("subdivisao (1 = original)", &modelSubdivisionLevel, 1, 4);
             if (modelSubdivisionLevel > 1) ImGui::SliderFloat("arredondar", &modelSubdivisionAmount, 0.0f, 1.0f, "%.2f");
             ImGui::SeparatorText("Luz das particulas");
-            if (ImGui::Checkbox("tiros e explosoes iluminam o cenario", &particleLights))
-                od::saveConfigValue("particle_lights", particleLights ? "1" : "0");
+            improvementBox(*this, "tiros e explosoes iluminam o cenario", od::port::ImprovementLine::EffectLights);
             if (particleLights) {
                 ImGui::SliderFloat("forca da luz", &particleLightStrength, 0.0f, 4.0f, "%.2f");
                 ImGui::SliderFloat("alcance", &particleLightRadius, 100.0f, 1500.0f, "%.0f");
             }
-            if (!current.sky.empty()) ImGui::Checkbox("ceu 3D (desmarcado = 2D original)", &skyDome);
-            if (ImGui::Checkbox("dissolver o cenario na frente do foco", &dissolve))
-                od::saveConfigValue("dissolve", dissolve ? "1" : "0");
+            if (!current.sky.empty()) improvementBox(*this, "ceu 3D (desmarcado = 2D original)", od::port::ImprovementLine::Sky3d);
+            improvementBox(*this, "dissolver o cenario na frente do foco", od::port::ImprovementLine::SeeThrough);
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("O cenario entre a camera e o Megaman (e o alvo da mira) se desfaz em volta deles,\n"
                                   "como no Baldur's Gate 3.");
@@ -372,17 +371,12 @@ void App::drawDebugMenu() {
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("Cada peca do cenario com uma cor; as que estao abertas (escondendo o foco) em vermelho.");
             }
-            if (ImGui::Checkbox("Megaman fora das paredes", &clearance))
-                od::saveConfigValue("clearance", clearance ? "1" : "0");
+            improvementBox(*this, "Megaman fora das paredes", od::port::ImprovementLine::Clearance);
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("So o desenho: o modelo do Megaman e empurrado para fora das paredes em que afundaria.\n"
                                   "A posicao e a colisao do jogo nao mudam.");
-            {
-                bool precisePoses = od::precise::enabled();
-                if (ImGui::Checkbox("animacoes suaves (desmarcado = tremido original do PS1)", &precisePoses))
-                    od::precise::setEnabled(precisePoses);
-            }
-            ImGui::Checkbox("texto HD (desmarcado = fonte original do PS1)", &messageUi.hdText);
+            improvementBox(*this, "animacoes suaves (desmarcado = tremido original do PS1)", od::port::ImprovementLine::SmoothAnimations);
+            improvementBox(*this, "texto HD (desmarcado = fonte original do PS1)", od::port::ImprovementLine::HdText);
             {
                 static const char* kSizes[] = {"grande (original)", "medio (padrao)", "pequeno"};
                 int ts = std::clamp(playerView.textSize, 0, 2);
@@ -403,13 +397,10 @@ void App::drawDebugMenu() {
                     od::saveConfigValue("button_style", kNames[bs]);
                 }
             }
-            ImGui::Checkbox("paineis HD (desmarcado = pixel art original)", &hdArtArg);
+            improvementBox(*this, "paineis HD (desmarcado = pixel art original)", od::port::ImprovementLine::HdPanels);
             {
-                bool snappy = od::port::menuSnappy();
-                if (ImGui::Checkbox("menu responsivo (desmarcado = cursor original do PS1)", &snappy))
-                    od::port::setMenuSnappy(snappy);
-                bool unified = od::port::menuUnified();
-                if (ImGui::Checkbox("menus unificados (experimento)", &unified)) od::port::setMenuUnified(unified);
+                improvementBox(*this, "menu responsivo (desmarcado = cursor original do PS1)", od::port::ImprovementLine::ResponsiveMenu);
+                improvementBox(*this, "menus unificados (desmarcado = o ritmo de cada menu do original)", od::port::ImprovementLine::UnifiedMenus);
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("Todos os menus respondem igual: repeticao ao segurar (~270 ms, depois ~10/s),\n"
                                       "movimento durante as animacoes do cursor e toques rapidos nao se perdem.");
@@ -420,18 +411,18 @@ void App::drawDebugMenu() {
                 int fm = int(fogMode);
                 bool changed = ImGui::Combo("neblina", &fm, kFogModes, 3);
                 if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("original: a do PS1, opaca no fim da distancia de desenho dele.\n"
+                    ImGui::SetTooltip("original: a do jogo (a do PC, opaca no fim; pelo disco, nenhuma fora das dungeons).\n"
                                       "remaster: neblina suave por distancia e altura; pesada so com a nevasca "
                                       "de Yosionke.");
                 ImGui::BeginDisabled(fm != int(od::FogMode::Remaster));
                 changed |= ImGui::SliderFloat("distancia", &fogDistance, 0.25f, 4.0f, "%.2fx");
-                ImGui::EndDisabled();
                 static const char* kFogSources[] = {"so a do PS1", "OpenDash (todos os estagios)"};
                 int fs = int(fogSource);
                 const bool sourceChanged = ImGui::Combo("neblina pelo disco", &fs, kFogSources, 2);
+                ImGui::EndDisabled();
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("Rodando do disco do PS1: o jogo original so escurece as dungeons com a distancia\n"
-                                      "(so no modo original). OpenDash da a sua neblina a todos os estagios, como no remaster do PC.");
+                                      "('dungeons escuras', nas Melhorias). OpenDash da a sua neblina a todos os estagios, como no remaster do PC.");
                 if (sourceChanged) {
                     fogSource = FogSource(fs);
                     od::saveConfigValue("fog_source", fogSource == FogSource::Ps1 ? "ps1" : "opendash");
@@ -540,11 +531,7 @@ void App::drawDebugMenu() {
                 ImGui::SameLine();
                 ImGui::TextDisabled(playerView.mixer->hasHaptics() ? "(controle no cabo)" : "(sem DualSense no cabo)");
                 if (od::music_choice::ps1Available()) { // app/music_choice: takes effect at the next music load
-                    bool ps1 = od::music_choice::ps1();
-                    if (ImGui::Checkbox("músicas do PS1 (do disco)", &ps1)) {
-                        od::music_choice::setPs1(ps1);
-                        od::saveConfigValue("ps1_music", ps1 ? "1" : "0");
-                    }
+                    improvementBox(*this, "músicas do PS1 (do disco)", od::port::ImprovementLine::Ps1Music);
                     ImGui::SameLine();
                     ImGui::TextDisabled("(vale ao entrar na próxima área)");
                 }
@@ -573,7 +560,7 @@ void App::drawDebugMenu() {
                             if (!have) ImGui::BeginDisabled();
                             if (ImGui::Selectable(od::lang::displayName(l), int(now) == k)) {
                                 if (which == 0) {
-                                    playerView.setLanguage(l);
+                                    setTextLanguage(l);
                                     od::saveConfigValue("lang", od::lang::code(playerView.language));
                                 } else {
                                     playerView.setVoiceLanguage(l);

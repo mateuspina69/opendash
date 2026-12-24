@@ -111,6 +111,40 @@ bool readGolden(const fs::path& path, std::vector<Range>& ranges, std::vector<Re
     return true;
 }
 
+// the sounds started with the PS1's reverb and without it (nothing of the exe's: the PC port has none)
+struct ReverbCount : od::port::RecordingSoundBackend {
+    int wet = 0, dry = 0;
+    void voiceReverb(uint32_t, bool on) override { ++(on ? wet : dry); }
+};
+
+// OpenDash starts a music at full volume (audio_logic startMusicChannel); the exe fades it in from 0. The frame of a
+// golden where channel 0's starts, with OpenDash's values in place of the exe's: its fade volume, its fade's step and
+// the stream's first volume
+void musicStartsFull(const std::vector<Range>& ranges, Rec& r) {
+    using Call = od::port::SoundCall;
+    constexpr uint32_t kFadeVolume0 = 0xa71794, kFadeStep0 = 0xa717c4, kBgmMaster = 0xa71791;
+    constexpr uint16_t kFull = 0x3fff;
+    const auto at = [&](uint32_t addr) -> uint8_t* {
+        size_t o = 0;
+        for (const Range& rg : ranges) {
+            if (addr >= rg.addr && addr + 2 <= rg.addr + rg.size) return r.after.data() + o + (addr - rg.addr);
+            o += rg.size;
+        }
+        return nullptr;
+    };
+    for (size_t i = 0; i + 1 < r.calls.size(); ++i) {
+        Call& volume = r.calls[i];
+        if (volume.op != Call::StreamVolume || volume.b != 0 || r.calls[i + 1].op != Call::StreamPlay) continue;
+        uint8_t *fade = at(kFadeVolume0), *step = at(kFadeStep0);
+        const uint8_t* master = at(kBgmMaster);
+        CHECK(fade && step && master && od::rd16(fade) == 0);
+        if (!fade || !step || !master) return;
+        volume.b = (uint32_t(kFull) * *master) >> 14;
+        std::memcpy(fade, &kFull, 2);
+        std::memcpy(step, &kFull, 2);
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -138,13 +172,14 @@ int main(int argc, char** argv) {
             ++g_failures;
             continue;
         }
+        for (Rec& r : recs) musicStartsFull(ranges, r);
         ++files;
         od::GameMem m;
         const od::ScopedGameMemory bound(m);
         m.mapExeData(exe);
         for (const Range& r : ranges) m.mapZero(r.addr, r.size); // overwrites the exe's bytes where they overlap
         od::test::loadNativeState(m); // the native state from this golden's image (nothing of the previous one)
-        od::port::RecordingSoundBackend rec;
+        ReverbCount rec;
         od::port::setSoundBackend(&rec);
         int failed = 0, reported = 0, calls = 0, frames = 0;
         for (const Rec& r : recs) {
@@ -196,6 +231,10 @@ int main(int argc, char** argv) {
         od::port::setSoundBackend(nullptr);
         std::printf("%s: %d frames, %d backend calls: %d ok, %d failing\n", name, frames, calls, frames - failed, failed);
         CHECK(failed == 0);
+        // the ruins' sounds (ST0F, ST13) have the reverb, the towns' and the open stages' none
+        const bool ruin = nameStr.find("_ST0F_") != std::string::npos || nameStr.find("_ST13_") != std::string::npos;
+        std::printf("%s: %d sounds with the reverb, %d without\n", name, rec.wet, rec.dry);
+        CHECK(ruin ? rec.wet > 0 : rec.wet == 0);
     }
     CHECK(files > 0);
 
