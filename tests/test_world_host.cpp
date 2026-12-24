@@ -13,6 +13,7 @@
 #include "app/world_host.hpp"
 #include "app/world_link.hpp"
 #include "check.hpp"
+#include "game/improvements.hpp"
 #include "game/player/player_snapshot.hpp"
 
 using namespace od::app;
@@ -50,7 +51,8 @@ void testCodecAndLink() {
     const std::vector<uint8_t> bad = {0x7f};
     CHECK(!decodeWorldMessage(bad));
     // every type the link carries comes back: the last ones too (the enemy gauges, a session's alert)
-    for (const WorldMessageType t : {WorldMessageType::NetRoomPlayer, WorldMessageType::NetAlert, WorldMessageType::NetGauges}) {
+    for (const WorldMessageType t : {WorldMessageType::NetRoomPlayer, WorldMessageType::NetAlert, WorldMessageType::NetGauges,
+                                     WorldMessageType::Improvements}) {
         WorldMessage g{t};
         g.playerId = 1;
         g.netState = {1, 2, 3};
@@ -58,6 +60,11 @@ void testCodecAndLink() {
         CHECK(out && out->type == t && out->playerId == 1 && out->netState == g.netState);
     }
     CHECK(!decodeWorldMessage(std::vector<uint8_t>{uint8_t(uint8_t(kLastWorldMessageType) + 1)}));
+    // the host's improvements: a bit each, all of them
+    for (int bits = 0; bits < 0x80; ++bits) CHECK(od::port::improvementBits(od::port::improvementsFromBits(uint8_t(bits))) == bits);
+    od::port::Improvements doors = od::port::Improvements::none();
+    doors.quickDoorExits = true;
+    CHECK(od::port::improvementsFromBits(od::port::improvementBits(doors)) == doors);
 
     // what must arrive arrives once and in order; what the next one replaces goes through too
     WorldLink coordinator;
@@ -145,6 +152,14 @@ void testWorlds(const char* exe, const char* save) {
         const auto a = host.report(kRoomA), b = host.report(kRoomB);
         return a && b && a->players == 1 && b->players == 1;
     }));
+
+    // the host changes its improvements (F1, the options page): both running worlds are told, and take it (their logs)
+    od::port::Improvements changed = od::port::improvements();
+    changed.quickExits = !changed.quickExits;
+    changed.quickDoorExits = !changed.quickDoorExits;
+    od::port::setImprovements(changed);
+    const uint64_t since = host.report(kRoomA) ? host.report(kRoomA)->tick : 0;
+    CHECK(waitFor(host, 10, [&] { const auto r = host.report(kRoomA); return r && r->tick > since + 30; }));
 
     // the last out of a room stops its world
     host.leave(2);

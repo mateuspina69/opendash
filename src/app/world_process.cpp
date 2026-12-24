@@ -53,6 +53,7 @@
 #include "game/room_grid.hpp"
 #include "game/distances.hpp"
 #include "game/hud.hpp"
+#include "game/improvements.hpp"
 #include "game/player/net_player.hpp"
 #include "game/player/player_downed.hpp"
 #include "game/player/player_snapshot.hpp"
@@ -421,6 +422,13 @@ int runClient(const WorldArgs& w) {
     return 0;
 }
 
+// the host changed its improvements (F1): this world's exits go by them from here on
+void takeImprovements(const WorldMessage& m) {
+    if (m.netState.empty()) return;
+    od::port::setImprovements(od::port::improvementsFromBits(m.netState[0]));
+    SDL_Log("world: the host's improvements %02x", unsigned(m.netState[0]));
+}
+
 int run(const WorldArgs& given) {
     if (given.client) return runClient(given);
     WorldArgs w = given;
@@ -459,6 +467,8 @@ int run(const WorldArgs& given) {
             for (WorldMessage& m : waitingLink->poll(now)) {
                 if (assigned) {
                     cameWithRoom.push_back(std::move(m));
+                } else if (m.type == WorldMessageType::Improvements) {
+                    takeImprovements(m);
                 } else if (m.type == WorldMessageType::NetSave) {
                     givenSave = std::move(m.netState);
                 } else if (m.type == WorldMessageType::Assign) {
@@ -1345,6 +1355,7 @@ int run(const WorldArgs& given) {
             case WorldMessageType::NetAck:
                 if (const auto c = netClients.find(m.playerId); c != netClients.end()) c->second.acknowledge(m.netSequence);
                 break;
+            case WorldMessageType::Improvements: takeImprovements(m); break;
             case WorldMessageType::Stop: stopped = true; break;
             default: break;
             }

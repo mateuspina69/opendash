@@ -12,6 +12,8 @@
 // None of them: the exe's gameplay, which the actor goldens hold (test_actors).
 #pragma once
 
+#include <cstdint>
+
 namespace od::port {
 
 struct Improvements {
@@ -22,10 +24,15 @@ struct Improvements {
     bool quickDoorExits = false;
     bool darkDungeons = false;
     bool freeAim = true;
+    bool operator==(const Improvements&) const = default;
     static constexpr Improvements none() { return {false, false, false, false, false, false, false}; }
 };
 
 const Improvements& improvements();
 void setImprovements(const Improvements& on);
+
+// one bit each, in the order above: what the host tells its worlds' processes (app/world_link)
+uint8_t improvementBits(const Improvements& on);
+Improvements improvementsFromBits(uint8_t bits);
 
 } // namespace od::port

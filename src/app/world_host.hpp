@@ -15,6 +15,7 @@
 
 #include "app/world_link.hpp"
 #include "game/global_state.hpp"
+#include "game/improvements.hpp"
 #include "game/stage_record.hpp"
 
 struct SDL_Process;
@@ -123,6 +124,9 @@ private:
     World& worldOf(WorldRoom room, const std::vector<uint8_t>& banks = {});
     // a world process with these arguments (its link's port added)
     std::unique_ptr<World> startWorldProcess(const std::vector<std::string>& args);
+    // the host's improvements, to a world as it starts and to every one when they change (F1)
+    void tellImprovements(World& world);
+    od::port::Improvements toldImprovements_ = od::port::improvements();
     // a world process that has loaded the game's files and waits for its room (WorldMessageType::Assign): the next room
     // entered starts at once from it
     std::unique_ptr<World> standby_;

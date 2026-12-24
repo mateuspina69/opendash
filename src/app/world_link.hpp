@@ -78,10 +78,13 @@ enum class WorldMessageType : uint8_t {
     // an event of everyone's waits in a room (its owner's talk with one of the story's people) until everyone is there: from
     // its world to the coordinator as it waits and when the wait is off {on}, and from the coordinator to each player
     // elsewhere {on, the owner}: an invitation their game shows; one who takes it is brought beside the owner
-    NetInvite = 65, NetInviteAccept = 66
+    NetInvite = 65, NetInviteAccept = 66,
+    // coordinator -> a world process: the host's improvements (game/improvements improvementBits), as it starts and as they
+    // change
+    Improvements = 67
 };
 // the last type: what a decoder takes (a type added after it is the new last)
-constexpr WorldMessageType kLastWorldMessageType = WorldMessageType::NetInviteAccept;
+constexpr WorldMessageType kLastWorldMessageType = WorldMessageType::Improvements;
 
 // What a world says of its players to the coordinator
 struct WorldBrief {

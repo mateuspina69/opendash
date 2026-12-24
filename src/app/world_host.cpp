@@ -126,7 +126,14 @@ std::unique_ptr<WorldHost::World> WorldHost::startWorldProcess(const std::vector
     argv.push_back(nullptr);
     world->process = SDL_CreateProcess(argv.data(), false);
     if (!world->process) throw std::runtime_error(std::string("world process: ") + SDL_GetError());
+    tellImprovements(*world);
     return world;
+}
+
+void WorldHost::tellImprovements(World& world) {
+    WorldMessage m{WorldMessageType::Improvements};
+    m.netState = {od::port::improvementBits(od::port::improvements())};
+    world.link.sendReliable(m);
 }
 
 void WorldHost::dropEmptiedStage(int stage) {
@@ -519,6 +526,11 @@ void WorldHost::gateTurn(uint64_t nowNs) {
 }
 
 void WorldHost::poll(uint64_t nowNs) {
+    if (!(toldImprovements_ == od::port::improvements())) {
+        toldImprovements_ = od::port::improvements();
+        for (const auto& [room, world] : worlds_) tellImprovements(*world);
+        if (standby_) tellImprovements(*standby_);
+    }
     for (auto it = worlds_.begin(); it != worlds_.end();) {
         World& world = *it->second;
         for (const WorldMessage& m : world.link.poll(nowNs)) {
