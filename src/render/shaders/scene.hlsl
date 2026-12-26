@@ -699,7 +699,6 @@ PSOut ps_main(VSOut i, bool front : SV_IsFrontFace) {
     // light and that light deeper by toon.x; with the sun off there is no band. rimEdge: the
     // edge turned away from the eye, which the lights that are there brighten (the sun, the sky, the particle lights)
     const bool cel = toon.z > 0.5 && (surface & 1u);
-    const float rimEdge = cel ? toon.y * smoothstep(0.62, 0.7, 1.0 - saturate(dot(ns, normalize(eye - i.world)))) : 0.0;
     // which band: by the normal of the model's piece as one solid (VSIn::pieceN), so the bands' border runs a piece's
     // whole length whatever its faces and its pose; a face with none: by the shading normal
     float3 nc = ns;
@@ -707,6 +706,8 @@ PSOut ps_main(VSOut i, bool front : SV_IsFrontFace) {
         nc = normalize(i.pieceN);
         if (dot(nc, n) < 0.0) nc = -nc;
     }
+    // the rim's edge by the same normal: along a piece's whole side, not cut where its faces' shading normals part
+    const float rimEdge = cel ? toon.y * smoothstep(0.62, 0.7, 1.0 - saturate(dot(nc, normalize(eye - i.world)))) : 0.0;
 #if defined(OD_RT) || defined(OD_SM)
     // the traced light of this pixel: the sun through its disc, the ambient occlusion (1 = open)
     float2 traced = float2(1.0, 1.0);
@@ -767,7 +768,7 @@ PSOut ps_main(VSOut i, bool front : SV_IsFrontFace) {
                    (rimEdge * saturate(dot(nc, fillDir) + 0.5) + toon.w * smoothstep(0.72, 0.78, dot(nc, fillDir)));
             // the rim: the sun's on the lit side; the sky's, fainter, on what faces up out of the sun
             const float3 sunRim = lit * saturate(dot(nc, sunDir) + 0.5) * lerp(float3(1.0, 1.0, 1.0), kSunHue, lightTerms.z);
-            const float3 skyRim = 0.35 * (1.0 - lit) * saturate(ns.y) * (1.0 - sunStrength) * kShadowHue;
+            const float3 skyRim = 0.35 * (1.0 - lit) * saturate(nc.y) * (1.0 - sunStrength) * kShadowHue;
             rgb += unlit * rimEdge * (sunRim + skyRim);
             // the bright band: fixed on the model by the sun's direction, wherever the eye is
             rgb += unlit * toon.w * lit * smoothstep(0.72, 0.78, dot(nc, sunDir)) *
