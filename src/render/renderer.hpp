@@ -132,7 +132,7 @@ struct Bloom {
 // depth `reach` (world units)
 struct ToonStyle {
     bool shading = false;
-    float shade = 0.2f, rim = 0.25f;
+    float shade = 0.2f, rim = 0.28f;
     float highlight = 0.1f; // the third band: the bright one on what faces the sun most (fixed on the model, unlike the rim)
     bool outline = false;
     float width = 1.0f, strength = 0.85f;
@@ -190,7 +190,7 @@ constexpr size_t kMaxParticleLights = 32; // a frame; effects close together sha
 // new points leave the flat faces, 0..1. A crease or an open edge stays straight, so the model never opens
 struct ModelSubdivision {
     int level = 1;
-    float amount = 0.75f;
+    float amount = 0.2f;
 };
 
 // The slices a room's upload keeps free after its own: an effect's texture met during play takes one without touching

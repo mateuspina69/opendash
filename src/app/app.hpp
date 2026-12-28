@@ -103,14 +103,14 @@ struct App {
     // the experiment of the anime look (renderer ToonStyle; F1 Video): the sun's light in flat bands on the characters
     // (--toon 1, --toon-shade, --toon-rim) and the line around them (--outline <width>, --outline-scenery 1)
     bool toonOn = false, outlineOn = false, outlineScenery = false;
-    float toonShade = 0.2f, toonRim = 0.25f, outlineWidth = 1.0f;
+    float toonShade = 0.2f, toonRim = 0.28f, outlineWidth = 1.0f;
     float toonHighlight = 0.1f, outlineOwnColour = 0.5f; // --toon-highlight, --outline-colour
     // the light of the particles (renderer ParticleLighting; F1 Video, particle_lights=): radius in game units
     bool particleLights = false;
     float particleLightStrength = 1.5f, particleLightRadius = 400.0f;
     // the experiment of the characters' subdivision (renderer ModelSubdivision; F1 Video, --model-subdivision): 1 = off
     int modelSubdivisionLevel = 1;
-    float modelSubdivisionAmount = 0.75f;
+    float modelSubdivisionAmount = 0.2f;
     float shotZoom = 1.0f;
     float shotOrbit = 0.0f; // --shot-orbit A: dev, the --shot-every shots' camera turned A radians around the player
     bool startPlay = false;

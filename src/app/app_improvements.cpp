@@ -14,7 +14,7 @@ namespace od::app {
 using Line = od::port::ImprovementLine;
 
 namespace {
-constexpr int kRoundModelsLevel = 3;      // the subdivision the line turns on (F1 picks others)
+constexpr int kRoundModelsLevel = 4;      // the subdivision the line turns on (F1 picks others)
 } // namespace
 
 bool App::improvementOn(Line line) const {
