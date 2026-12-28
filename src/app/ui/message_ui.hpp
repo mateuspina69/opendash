@@ -61,11 +61,15 @@ struct MessageUi {
     float ps1Advance(uint8_t c) const;
     std::string ps1Pack; // the pack ps1 was built from (LangPack::id)
     bool labelTried = false;
-    static Ps1Font loadFont(od::Renderer& r, const od::lang::LangPack& pack, bool allColours = true);
+    // letters: the pack of the font page and its widths (nullptr: `pack`, which always has the CLUTs)
+    static Ps1Font loadFont(od::Renderer& r, const od::lang::LangPack& pack, bool allColours = true,
+                            const od::lang::LangPack* letters = nullptr);
     bool usePs1 = false; // draw with the pack font (set per frame from the language)
     // the language's pack font (Japanese: the PC font) and the labels' font
-    // the language's pack (nullptr: Japanese) and the pack OpenDash's Latin labels are drawn with (nullptr: none)
-    void usePack(od::Renderer& r, const od::lang::LangPack* pack, const od::lang::LangPack* labels);
+    // the language's pack (nullptr: Japanese), the pack OpenDash's Latin labels are drawn with (nullptr: none) and the
+    // one their letters come from (nullptr: the labels' own)
+    void usePack(od::Renderer& r, const od::lang::LangPack* pack, const od::lang::LangPack* labels,
+                 const od::lang::LangPack* letters);
 
     void load(od::Renderer& r); // INIT.DAT's fonts (the data source's)
 

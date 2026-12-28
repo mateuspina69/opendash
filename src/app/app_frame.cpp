@@ -808,7 +808,7 @@ void App::setTextLanguage(od::lang::Language l) {
     playerView.setLanguage(l);
     // the words, the pack's letters and their widths: the pages the next tick builds are made of them
     vectorUi.setLanguage(od::lang::uiTextCode(playerView.language));
-    messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack());
+    messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack(), playerView.letterPack());
 }
 
 void App::drawOverlays() {
@@ -831,7 +831,7 @@ void App::drawOverlays() {
         if (!messageUi.tried) messageUi.load(*renderer);
         if (!messageUi.hdTried) messageUi.loadHd(*renderer);
         {
-            messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack());
+            messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack(), playerView.letterPack());
             playerView.menuVram.setArtPack(playerView.pack, playerView.labelPack());
         }
         if (!hudUi.tried || hudUi.vramGen != g_roomVramGen) hudUi.load(*renderer); // a new room's VRAM
@@ -929,7 +929,7 @@ void App::drawOverlays() {
     }
     if (titleScreen.active) { // the 2D screens of the main task / title task + the load menu's windows
         {
-            messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack());
+            messageUi.usePack(*renderer, playerView.pack.get(), playerView.labelPack(), playerView.letterPack());
             titleScreen.mv.setArtPack(playerView.pack, playerView.labelPack());
         }
         titleScreen.uiLang = od::lang::uiTextCode(playerView.language); // the title's pictures by language

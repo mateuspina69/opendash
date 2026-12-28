@@ -99,9 +99,12 @@ struct PlayerView {
     bool packOffered(od::lang::Language l) const; // the language can be chosen (Japanese, or its pack exists)
     // the pack OpenDash's Latin labels (the language row) are drawn with: PT-BR's (EN's glyphs + the accents), else EN's
     const od::lang::LangPack* labelPack();
+    // the pack whose font page the labels take their letters from: the installed one with the most (they name every
+    // language, and the menus' texts are in the text's); nullptr = the label pack's own page
+    const od::lang::LangPack* letterPack();
     mutable std::map<od::lang::Language, bool> packOfferedCache;
-    std::unique_ptr<od::lang::LangPack> labels;
-    bool labelsTried = false;
+    std::unique_ptr<od::lang::LangPack> labels, letters;
+    bool labelsTried = false, lettersTried = false;
     od::lang::Language bankLanguage = od::lang::Language::Japanese;
     std::shared_ptr<const od::GameFile> bankRoomFile; // the room file whose bank is loaded
     std::string bankRoomName;

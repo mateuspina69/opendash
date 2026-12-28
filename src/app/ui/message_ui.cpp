@@ -96,11 +96,12 @@ uint32_t MessageUi::nameAt(uint32_t id) {
 
 float MessageUi::ps1Advance(uint8_t c) const { return ps1.advance(c); }
 
-MessageUi::Ps1Font MessageUi::loadFont(od::Renderer& r, const od::lang::LangPack& pack, bool allColours) {
+MessageUi::Ps1Font MessageUi::loadFont(od::Renderer& r, const od::lang::LangPack& pack, bool allColours,
+                                       const od::lang::LangPack* letters) {
     Ps1Font f;
     try {
-        const auto page = pack.file("font.bin");
-        const auto w = pack.file("widths.bin");
+        const auto page = (letters ? *letters : pack).file("font.bin");
+        const auto w = (letters ? *letters : pack).file("widths.bin");
         if (page.size() < 0x8000 || w.size() < 256) throw std::runtime_error("font.bin / widths.bin too small");
         std::copy_n(w.begin(), 256, f.widths.begin());
         if (w.size() > 256) f.limit = w[256];
@@ -204,7 +205,8 @@ void MessageUi::usePcPack(od::Renderer& r, const od::lang::LangPack* pack) {
     SDL_Log("pack text: %s", path.string().c_str());
 }
 
-void MessageUi::usePack(od::Renderer& r, const od::lang::LangPack* pack, const od::lang::LangPack* labels) {
+void MessageUi::usePack(od::Renderer& r, const od::lang::LangPack* pack, const od::lang::LangPack* labels,
+                        const od::lang::LangPack* letters) {
     if (!hdFixedTried) {
         hdFixedTried = true;
         auto f = std::make_unique<od::ui::Font>();
@@ -224,7 +226,7 @@ void MessageUi::usePack(od::Renderer& r, const od::lang::LangPack* pack, const o
     usePs1 = pack != nullptr;
     if (!labelTried) { // the Latin labels name the installed packs: with none, Japanese only, no label to draw
         labelTried = true;
-        if (labels) labelFont = loadFont(r, *labels, false);
+        if (labels) labelFont = loadFont(r, *labels, false, letters);
     }
 }
 

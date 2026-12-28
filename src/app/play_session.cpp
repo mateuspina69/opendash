@@ -233,6 +233,22 @@ const od::lang::LangPack* PlayerView::labelPack() {
     return labels.get();
 }
 
+const od::lang::LangPack* PlayerView::letterPack() {
+    if (lettersTried) return letters.get();
+    lettersTried = true;
+    int most = 0;
+    for (int k = 0; k < od::lang::kLanguageCount; ++k) {
+        const auto l = od::lang::Language(k);
+        if (od::lang::pcScript(l) || !od::lang::packAvailable(langDir, l)) continue;
+        auto p = od::lang::folderPack(od::lang::packDir(langDir, l));
+        const std::vector<uint8_t> w = p->file("widths.bin"); // (its last byte: the first cell with no letter)
+        if (w.size() <= 256 || w[256] <= most) continue;
+        most = w[256];
+        letters = std::move(p);
+    }
+    return letters.get();
+}
+
 void PlayerView::applyVoiceDirs() {
     if (!mixer) return;
     const auto dir = voicePack ? voicePack->folder() : std::filesystem::path();
