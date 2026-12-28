@@ -10,7 +10,6 @@ void applyImprovements(const od::Config& cfg, bool freeAim) {
     on.steadyLockOn = cfg.steadyLockOn;
     on.quickExits = cfg.quickExits;
     on.quickDoorExits = cfg.quickDoorExits;
-    on.darkDungeons = cfg.darkDungeons;
     on.freeAim = freeAim;
     od::port::setImprovements(on);
 }
@@ -27,7 +26,6 @@ bool improvementInConfig(const od::Config& cfg, Line line) {
     case Line::Water: return cfg.water == "remaster";
     case Line::Fog: return cfg.fog == "remaster";
     case Line::Sky3d: return cfg.sky3d;
-    case Line::DarkDungeons: return cfg.darkDungeons;
     case Line::SeeThrough: return cfg.dissolve;
     case Line::Clearance: return cfg.clearance;
     case Line::SmoothAnimations: return cfg.smoothAnimations;

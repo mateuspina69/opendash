@@ -18,7 +18,6 @@
 #include "engine/texture_pack.hpp"
 #include "game/camera.hpp"
 #include "game/collision.hpp"
-#include "game/improvements.hpp"
 #include "game/player/player_model.hpp"
 #include "game/stage_setup.hpp"
 #include "content/intro/crash_landing_draw.hpp"
@@ -245,6 +244,11 @@ constexpr RoomFog kRoomFog[] = {
     {0x0e, 0x0007, {176, 176, 184}, 0.00f, 0.50f},
     {0x10, 0x0003, {160, 208, 224}, 0.10f, 0.60f},
     {0x11, 0x0001, {160, 208, 224}, 0.00f, 0.35f},
+    {0x15, 0x0001, {192, 192, 192}, 0.10f, 0.60f},
+    {0x16, 0x0001, {208, 208, 208}, 0.10f, 0.60f},
+    {0x17, 0x0001, {192, 192, 192}, 0.10f, 0.60f},
+    {0x18, 0x0009, {192, 192, 192}, 0.10f, 0.60f},
+    {0x18, 0x0002, {192, 192, 192}, 0.00f, 0.35f},
     {0x19, 0x0007, {192, 192, 192}, 0.10f, 0.60f},
     {0x1c, 0x0007, {192, 192, 192}, 0.10f, 0.60f},
     {0x1d, 0x0007, {160, 208, 224}, 0.10f, 0.60f},
@@ -265,6 +269,8 @@ constexpr RoomFog kRoomFog[] = {
     {0x3b, 0x0003, {192, 192, 192}, 0.10f, 0.60f},
     {0x3c, 0x001f, {192, 192, 192}, 0.10f, 0.60f},
     {0x40, 0x3ffd, {192, 192, 192}, 0.10f, 0.60f},
+    {0x46, 0x000d, {192, 192, 192}, 0.10f, 0.60f},
+    {0x46, 0x0002, {192, 192, 192}, 0.50f, 0.90f},
     {0x47, 0x0007, {192, 192, 192}, 0.10f, 0.60f},
     {0x48, 0x0003, {222, 206, 153}, 0.20f, 0.60f},
     {0x49, 0x0008, {192, 192, 192}, 0.10f, 0.60f},
@@ -283,11 +289,11 @@ constexpr int kPcFarColourStage = 0x12;
 constexpr float kPs1FarColour = 64.0f / 255.0f;
 } // namespace
 
-od::Fog fogFor(const RoomMesh& mesh, od::FogMode mode, float distance, FogSource source) {
+od::Fog fogFor(const RoomMesh& mesh, od::FogMode mode, float distance) {
     od::Fog f;
     for (int c = 0; c < 3; ++c) f.color[c] = mesh.clear[c];
-    if (mesh.depthCue && od::port::improvements().darkDungeons) {
-        // the PS1's depth cue (its dungeons' darkness, darkDungeons: on either data, whatever the fog): IR0 = view depth
+    if (mesh.depthCue && mode == od::FogMode::Classic) {
+        // the PS1's depth cue (its dungeons' darkness, on either data: part of the original's fog): IR0 = view depth
         // >> the coordinate shift (SLUS 0x80025b74's mtc2 before each DPCS), the far colour the game's (the room's
         // record, a script's)
         const od::port::RoomDrawState& d = od::port::roomDraw();
@@ -320,7 +326,7 @@ od::Fog fogFor(const RoomMesh& mesh, od::FogMode mode, float distance, FogSource
         }
     }
     float s = mesh.fogStart, e = mesh.fogEnd;
-    if (e <= s && source == FogSource::OpenDash && !mesh.d3dFog)
+    if (e <= s && !mesh.d3dFog)
         for (const RoomFog& t : kRoomFog)
             if (t.stage == mesh.stage && mesh.sub >= 0 && mesh.sub < 32 && (t.rooms >> mesh.sub & 1u)) {
                 for (int c = 0; c < 3; ++c) f.color[c] = float(t.colour[c]) / 255.0f;

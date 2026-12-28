@@ -435,7 +435,7 @@ static od::Precipitation precipitationOf(const od::weather::Conditions& w, float
 
 void App::updateScene() {
     // the game's far colour as it goes (classic: the cue; remaster: only a colour the game sets apart from the room's)
-    if (current.depthCue) renderer->setFog(fogFor(current, fogMode, fogDistance, fogSource));
+    if (current.depthCue) renderer->setFog(fogFor(current, fogMode, fogDistance));
     const float* travel = playerView.renderOffset;
     drawCam = cam;
     for (int c = 0; c < 3; ++c) drawCam.eye[c] += travel[c];

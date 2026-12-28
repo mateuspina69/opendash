@@ -265,7 +265,6 @@ private:
     void build() {
         const auto ini = od::readConfigValues();
         auto isPc = [this] { return get("data") != "disc"; };
-        auto isDisc = [this] { return get("data") == "disc"; };
 
         // ---- the game's data (the cards) and its files ----
         {
@@ -431,8 +430,8 @@ private:
 
         // ---- look ----
         add(choice("fog", "Fog", "The distance fog.",
-                   {{"remaster", "Remaster", "OpenDash's soft fog by distance and height, on every stage."},
-                    {"classic", "Classic", "The game's own: the PC version's fog, none outdoors on the PS1 disc."},
+                   {{"remaster", "Remaster", "OpenDash's soft fog by distance and height, on every stage. The dungeons are not dark."},
+                    {"classic", "Classic", "The game's own: dark dungeons, and outdoors the PC version's fog (none on the PS1 disc)."},
                     {"off", "Off", "No fog."}},
                    "classic"));
         {
@@ -443,15 +442,6 @@ private:
             s.def = [] { return std::string("1"); };
             s.shown = [this] { return get("fog") == "remaster"; };
             add(std::move(s));
-        }
-        {
-            Setting& s = add(choice("fog_source", "Fog of the disc's stages",
-                                    "The PS1 disc has no fog of its own outdoors (only the dungeons darken with "
-                                    "distance).",
-                                    {{"opendash", "OpenDash's", "OpenDash's fog on every stage, as on the PC."},
-                                     {"ps1", "The PS1's", "Only what the disc has."}},
-                                    "opendash"));
-            s.shown = [this, isDisc] { return isDisc() && get("fog") == "remaster"; };
         }
         add(choice("water", "Underwater look", "The flooded rooms.",
                    {{"remaster", "Remaster", "OpenDash's underwater look."},
@@ -503,8 +493,6 @@ private:
         improvement("quick_door_exits", "Quick door exits",
                     "Doors leave the room as quickly as the other exits. In co-op the host's choice counts.");
         improvement("sky_3d", "3D sky", "The sky is a dome around the world instead of a flat picture that scrolls.");
-        improvement("dark_dungeons", "Dark dungeons",
-                    "The dungeons' rooms get dark with distance, as in the PS1's game.", true);
         improvement("smooth_animations", "Smooth animations", "The models move without the PS1's jitter.", true);
         improvement("sun_shadows", "Sun shadows", "The scenery and the characters cast shadows from the sun.");
         improvement("sun_disc", "Sun in the sky", "The sun is seen in the open sky.");
@@ -577,7 +565,7 @@ private:
                   {idx("display"), idx("window"), idx("fullscreen_mode"), idx("aa"), idx("aa_quality"), idx("vsync"),
                    idx("ray_tracing")}},
                  {"Look",
-                  {idx("fog"), idx("fog_distance"), idx("fog_source"), idx("water"), idx("weather"),
+                  {idx("fog"), idx("fog_distance"), idx("water"), idx("weather"),
                    idx("particle_lights"), idx("dissolve"), idx("clearance"), idx("texture_pack")}},
                  {"Game", {idx("button_style"), idx("text_size"), idx("keys")}},
                  {"Improvements", improvements_},

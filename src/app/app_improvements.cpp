@@ -72,7 +72,6 @@ void App::switchImprovement(Line line, bool on) {
     case Line::SteadyLockOn: cfg.steadyLockOn = on; break;
     case Line::QuickExits: cfg.quickExits = on; break;
     case Line::QuickDoorExits: cfg.quickDoorExits = on; break;
-    case Line::DarkDungeons: cfg.darkDungeons = on; break;
     case Line::Snow: weatherRemaster = on; break;
     case Line::Water: waterRemaster = on; break;
     case Line::Fog: fogMode = on ? od::FogMode::Remaster : od::FogMode::Classic; break;
@@ -112,7 +111,7 @@ void App::switchImprovement(Line line, bool on) {
 void App::setImprovement(Line line, bool on) {
     switchImprovement(line, on);
     applyImprovements(cfg, !classicControls);
-    if (line == Line::Fog || line == Line::DarkDungeons) renderer->setFog(fogFor(current, fogMode, fogDistance, fogSource));
+    if (line == Line::Fog) renderer->setFog(fogFor(current, fogMode, fogDistance));
     od::saveConfigValue(od::port::kImprovementInfo[size_t(line)].key,
                         line == Line::Haptics ? std::to_string(playerView.hapticGain) : improvementValue(line, on));
 }

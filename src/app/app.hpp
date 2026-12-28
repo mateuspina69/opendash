@@ -234,7 +234,6 @@ struct App {
     MissionArt missionArt; // the mission banners in HD in the text's language (app/ui/mission_art)
     od::FogMode fogMode = od::FogMode::Classic; // F1 Visual; the room's fog, if it has one
     float fogDistance = 1.0f;
-    FogSource fogSource = FogSource::OpenDash; // F1 Visual: the remaster fog of a room with no range of its own (the disc's rooms)
     bool waterRemaster = false; // F1 Video: the underwater look (remaster / the PS1 screen wave)
     bool weatherRemaster = false; // F1 Video: the snow / blizzard (remaster: in the world / the game's screen quads)
     od::weather::Conditions weatherLog; // the weather of the last "precipitation:" log line

@@ -45,9 +45,9 @@ struct Config {
     float haptics = 0.0f; // haptics= 0..2 (F1 Som), experimental: the DualSense actuators' strength (audio/haptics), 0 = off
     float hapticsStrength = 1.0f; // haptics_strength=: the strength the options page's line turns on (the last one used)
     std::string keys, pad, mouse;
-    // fog= remaster|classic|off (F1 Visual), fog_distance= scale of the remaster fog's distance
+    // fog= remaster|classic|off (F1 Visual; classic: the game's own, the dungeons' darkness with it), fog_distance= scale
+    // of the remaster fog's distance
     std::string fog = "classic";
-    std::string fogSource = "opendash"; // fog=remaster, a room with no range of its own (the disc's rooms): "ps1" none, "opendash" ours
     float fogDistance = 1.0f;
     // water= remaster|classic (F1 Video): the flooded rooms' underwater look (OpenDash's or the PS1 / PSP screen wave)
     std::string water = "classic";
@@ -55,11 +55,11 @@ struct Config {
     std::string weather = "classic";
     // OpenDash's changes to the game, each 0|1 (game/improvements ImprovementLine: the options page's list, F1), and with
     // them weather=, water=, fog=, dissolve=, clearance=, particle_lights=, ps1_music=, haptics= here. On by default:
-    // the menus' ones, what the original has (shot_cancel=, dark_dungeons=) and the small ones that do not change the
+    // the menus' ones, what the original has (shot_cancel=) and the small ones that do not change the
     // picture nor how it plays much; modern_controls= is asked at the first opening (app/controls_question)
     bool modernControls = false; // modern_controls=: the mouse's camera, moving where it looks, the free aim
     bool movingFire = false, shotCancel = true, steadyLockOn = true, quickExits = true, quickDoorExits = false;
-    bool darkDungeons = true, sky3d = false, smoothAnimations = true;
+    bool sky3d = false, smoothAnimations = true;
     bool sunShadows = false, sunDisc = false, bloom = false, ambientOcclusion = false, toon = false, outline = false;
     bool roundModels = false;
     bool hdText = true, hdPanels = true, responsiveMenu = true, unifiedMenus = true;

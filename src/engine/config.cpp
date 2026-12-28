@@ -123,7 +123,6 @@ Config configFromValues(const std::map<std::string, std::string>& values) {
             if (strength > 0.0f) cfg.hapticsStrength = strength;
         }
         if (key == "fog") cfg.fog = trim(value);
-        if (key == "fog_source") cfg.fogSource = trim(value);
         if (key == "water") cfg.water = trim(value);
         if (key == "weather") cfg.weather = trim(value);
         if (key == "modern_controls") cfg.modernControls = trim(value) == "1";
@@ -132,7 +131,6 @@ Config configFromValues(const std::map<std::string, std::string>& values) {
         if (key == "steady_lock_on") cfg.steadyLockOn = trim(value) != "0";
         if (key == "quick_exits") cfg.quickExits = trim(value) != "0";
         if (key == "quick_door_exits") cfg.quickDoorExits = trim(value) == "1";
-        if (key == "dark_dungeons") cfg.darkDungeons = trim(value) != "0";
         if (key == "sky_3d") cfg.sky3d = trim(value) == "1";
         if (key == "smooth_animations") cfg.smoothAnimations = trim(value) != "0";
         if (key == "sun_shadows") cfg.sunShadows = trim(value) == "1";

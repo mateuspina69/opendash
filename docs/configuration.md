@@ -45,9 +45,8 @@ every screen is known to work with the patch.
 | `aa_quality` | `native`, `quality`, `balanced`, `performance` | `native` |
 | `ray_tracing` | `1`: the sun's shadows ray-traced where the graphics card supports it; `0`: from a shadow map | `1` |
 | `vsync` | `1`: frames wait for the display's refresh; `0`: as fast as the GPU goes (tearing; the game's speed is unchanged) | `1` |
-| `fog` | `remaster`, `classic` (the game's own: the PC version's fog, none outdoors on the PS1 disc), `off` | `classic` |
+| `fog` | `remaster`, `classic` (the game's own: the dungeons dark with distance, outdoors the PC version's fog, none on the PS1 disc), `off` | `classic` |
 | `fog_distance` | the remaster fog's distance scale, 0.25 to 4 | `1` |
-| `fog_source` | with `fog=remaster`, the PS1 disc's stages: `opendash` OpenDash's fog on every stage, `ps1` only what the disc has | `opendash` |
 | `water` | `remaster`, `classic` (the original screen wave in the flooded rooms) | `classic` |
 | `weather` | `remaster`: the snow falls in the world; `classic`: the game's screen layers | `classic` |
 | `dissolve` | `1`: the scenery between the camera and the characters in focus fades around them | `0` |
@@ -65,8 +64,8 @@ every screen is known to work with the patch.
 
 OpenDash's changes to the game, each with its own switch in the game's options (Improvements), the setup screen and F1.
 The first opening asks for `modern_controls`. On by default: the menus' (`hd_text`, `hd_panels`, `responsive_menu`,
-`unified_menus`), `smooth_animations`, `steady_lock_on`, `quick_exits`, and what the original has, `shot_cancel` and
-`dark_dungeons`. The list in the game also has `fog`, `water`, `weather`, `dissolve`, `clearance`, `particle_lights`,
+`unified_menus`), `smooth_animations`, `steady_lock_on`, `quick_exits`, and what the original has,
+`shot_cancel`. The list in the game also has `fog`, `water`, `weather`, `dissolve`, `clearance`, `particle_lights`,
 `ps1_music` and `haptics`, described above.
 
 | Key | `1` | Default |
@@ -78,7 +77,6 @@ The first opening asks for `modern_controls`. On by default: the menus' (`hd_tex
 | `quick_exits` | areas are left with a short fade, without the original's wipe (in co-op the host's choice counts) | `1` |
 | `quick_door_exits` | doors leave as quickly as the other exits (in co-op the host's choice counts) | `0` |
 | `sky_3d` | the sky is a dome around the world | `0` |
-| `dark_dungeons` | the dungeons' rooms get dark with distance, as in the PS1's game, whatever the fog | `1` |
 | `smooth_animations` | the models move without the PS1's jitter | `1` |
 | `sun_shadows` | the scenery and the characters cast shadows from the sun | `0` |
 | `sun_disc` | the sun is seen in the open sky | `0` |

@@ -483,7 +483,6 @@ int App::init() {
             startImprovements();
             if (noFog || fm == "off") fogMode = od::FogMode::Off;
             fogDistance = std::clamp(cfg.fogDistance, 0.25f, 4.0f);
-            fogSource = cfg.fogSource == "ps1" ? FogSource::Ps1 : FogSource::OpenDash;
         }
         if (const auto c = voiceTestArg.find(':'); c != std::string::npos && playerView.mixer) {
             auto& mx = *playerView.mixer;
@@ -995,7 +994,7 @@ void App::reload(int newStage, int newSub, bool transition) {
         renderer->resetHistory();
         if (mesh.bgCleared) renderer->setClearColor(0.0f, 0.0f, 0.0f); // SetSkyGradient(0): isbg, black
         else renderer->setClearColor(mesh.clear[0], mesh.clear[1], mesh.clear[2]);
-        renderer->setFog(fogFor(mesh, fogMode, fogDistance, fogSource));
+        renderer->setFog(fogFor(mesh, fogMode, fogDistance));
         const float ext = std::max(mesh.hi[0] - mesh.lo[0], mesh.hi[2] - mesh.lo[2]);
         cam.eye[0] = (mesh.lo[0] + mesh.hi[0]) * 0.5f;
         cam.eye[1] = mesh.hi[1] + ext * 0.25f;

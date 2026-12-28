@@ -61,7 +61,7 @@ void testCodecAndLink() {
     }
     CHECK(!decodeWorldMessage(std::vector<uint8_t>{uint8_t(uint8_t(kLastWorldMessageType) + 1)}));
     // the host's improvements: a bit each, all of them
-    for (int bits = 0; bits < 0x80; ++bits) CHECK(od::port::improvementBits(od::port::improvementsFromBits(uint8_t(bits))) == bits);
+    for (int bits = 0; bits < 0x40; ++bits) CHECK(od::port::improvementBits(od::port::improvementsFromBits(uint8_t(bits))) == bits);
     od::port::Improvements doors = od::port::Improvements::none();
     doors.quickDoorExits = true;
     CHECK(od::port::improvementsFromBits(od::port::improvementBits(doors)) == doors);

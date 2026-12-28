@@ -220,8 +220,6 @@ void App::drawDebugMenu() {
                  "Desmarcado: as portas abrem e a cortina de saida do PS1 toca inteira.\n"
                  "Marcado: o fim da saida escurece e a sala seguinte carrega rapido, como nas\n"
                  "outras saidas.");
-            item("dungeons escuras", Line::DarkDungeons,
-                 "As salas das dungeons escurecem com a distancia, como no original do PS1.");
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Video")) {
@@ -407,29 +405,20 @@ void App::drawDebugMenu() {
             }
             {
                 ImGui::SeparatorText("Neblina");
-                static const char* kFogModes[] = {"desligada", "original (PS1)", "remaster"};
+                static const char* kFogModes[] = {"desligada", "original", "remaster"};
                 int fm = int(fogMode);
                 bool changed = ImGui::Combo("neblina", &fm, kFogModes, 3);
                 if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("original: a do jogo (a do PC, opaca no fim; pelo disco, nenhuma fora das dungeons).\n"
-                                      "remaster: neblina suave por distancia e altura; pesada so com a nevasca "
-                                      "de Yosionke.");
+                    ImGui::SetTooltip("original: a do jogo, com as dungeons escuras como no PS1 (fora delas, a do PC,\n"
+                                      "opaca no fim; pelo disco, nenhuma).\n"
+                                      "remaster: neblina suave por distancia e altura, sem escurecer as dungeons;\n"
+                                      "pesada so com a nevasca de Yosionke.");
                 ImGui::BeginDisabled(fm != int(od::FogMode::Remaster));
                 changed |= ImGui::SliderFloat("distancia", &fogDistance, 0.25f, 4.0f, "%.2fx");
-                static const char* kFogSources[] = {"so a do PS1", "OpenDash (todos os estagios)"};
-                int fs = int(fogSource);
-                const bool sourceChanged = ImGui::Combo("neblina pelo disco", &fs, kFogSources, 2);
                 ImGui::EndDisabled();
-                if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("Rodando do disco do PS1: o jogo original so escurece as dungeons com a distancia\n"
-                                      "('dungeons escuras', nas Melhorias). OpenDash da a sua neblina a todos os estagios, como no remaster do PC.");
-                if (sourceChanged) {
-                    fogSource = FogSource(fs);
-                    od::saveConfigValue("fog_source", fogSource == FogSource::Ps1 ? "ps1" : "opendash");
-                }
-                if (changed || sourceChanged) {
+                if (changed) {
                     fogMode = od::FogMode(fm);
-                    renderer->setFog(fogFor(current, fogMode, fogDistance, fogSource));
+                    renderer->setFog(fogFor(current, fogMode, fogDistance));
                 }
                 if (ImGui::IsItemDeactivatedAfterEdit() || (changed && !ImGui::IsItemActive())) {
                     od::saveConfigValue("fog", fogMode == od::FogMode::Off       ? "off"
