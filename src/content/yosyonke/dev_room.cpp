@@ -1053,12 +1053,17 @@ void rollStep0() {
         scriptSequenceSkip(1);
     }
 }
+// Roll in Nino's room, turned: the room's second actor, none when another holds that slot (the set-up clears it). The
+// exe writes her yaw all the same, through the empty slot; here that stopped play
+void turnNinoRoll(int16_t yaw) {
+    if (const uint32_t roll = roomScriptState().actors[1]) actorAt(roll).rotation.y = yaw;
+}
 // exe 0x5488a0 (Nino's step 0): Roll (the room's second actor) turned toward the menu, the player hidden, then the next
 // step once the fade is over
 void ninoStep0() {
     ScriptState& s = scriptState();
     if (s.stepPhase == 0) {
-        actorAt(roomScriptState().actors[1]).rotation.y = kNinoRollYaw;
+        turnNinoRoll(kNinoRollYaw);
         player().setDrawn(false);
         ++s.stepPhase;
     }
@@ -1249,7 +1254,7 @@ void ninoDevRoom() {
         case 2:
             scriptFade(kFadeOut, 0);
             p.setDrawn(true);
-            actorAt(room.actors[1]).rotation.y = kNinoRollYawBack;
+            turnNinoRoll(kNinoRollYawBack);
             playerBackToPlay();
             scriptReplayPadOff();
             scriptEndBlock();
