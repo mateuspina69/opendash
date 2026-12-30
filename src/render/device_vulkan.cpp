@@ -367,6 +367,13 @@ bool DeviceVulkan::createSwapchain(bool vsync) {
 }
 
 void DeviceVulkan::destroySwapchain() {
+    // an image acquired and not presented (a resize): its semaphore waits in NVRHI's queue for the next submission; an
+    // empty one takes it, or the next frame's would wait on the semaphore destroyed below (a crash inside the driver)
+    if (acquired_ && barrierList_) {
+        barrierList_->open();
+        barrierList_->close();
+        device_->executeCommandList(barrierList_);
+    }
     if (vk_) vkDeviceWaitIdle(vk_);
     backbuffers_.clear();
     if (device_) device_->runGarbageCollection();
