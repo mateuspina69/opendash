@@ -819,7 +819,8 @@ void MessageUi::draw(ui::Canvas& cv, float width, float height, int pass) const 
         // OpenDash (Herbert: "não deveria ver as quebras de linha que a equipe fez"): a page whose lines the pack
         // centred with spaces (2+ lines starting with 2+ spaces: the briefings) is re-flowed -- its paragraphs' line
         // breaks read as spaces (the loop below) and each paragraph wraps at the box's text edge (flush); a blank line,
-        // a colour change after a break (its title) and the page's end stay breaks
+        // a colour change after a break (its title), an option's line and the page's end stay breaks. Spaces before an
+        // option marker are the hand's column, not a centred line
         bool reflow = false;
         if (pk && framed && textRight > 0.0f) {
             int centred = 0, lead = 0;
@@ -835,6 +836,7 @@ void MessageUi::draw(ui::Canvas& cv, float width, float height, int pass) const 
                 }
                 if (b == 0xfb) {
                     const uint8_t op = rd(q + 1);
+                    if (op == 0x0f) atStart = false;
                     uint32_t len = op == 0x0a ? 3u : op == 0x0b ? 2u : 0u;
                     if (len == 0 && q < kLoc) len = od::port::messageOpLength(od::port::TextBytes(q));
                     q += std::max<uint32_t>(2u, len);
@@ -847,8 +849,9 @@ void MessageUi::draw(ui::Canvas& cv, float width, float height, int pass) const 
                 }
                 if (atStart) {
                     if (od::lang::ps1GlyphSpace(b)) {
-                        if (++lead == 2) ++centred;
+                        ++lead;
                     } else {
+                        centred += lead >= 2;
                         atStart = false;
                     }
                 }
@@ -922,7 +925,7 @@ void MessageUi::draw(ui::Canvas& cv, float width, float height, int pass) const 
                 while (rd(q) < 0xd0 && od::lang::ps1GlyphSpace(rd(q))) ++q;
                 const uint8_t nb = rd(q);
                 const bool para = nb == 0xfc || nb == 0xff || nb == 0xfd ||
-                                  (nb == 0xfb && (rd(q + 1) == 0x0a || rd(q + 1) == 0x0b));
+                                  (nb == 0xfb && (rd(q + 1) == 0x0a || rd(q + 1) == 0x0b || rd(q + 1) == 0x0f));
                 if (!para) {
                     while (od::lang::ps1GlyphSpace(runGlyphs.back().g) && runGlyphs.size() > 1) runGlyphs.pop_back();
                     runGlyphs.push_back({0x4c, uint8_t(ci & 7), col});
