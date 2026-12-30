@@ -309,6 +309,8 @@ bool PlayerView::orbitCamera(const RoomMesh& mesh, od::Camera& cam, float alpha,
                                   int(std::lround(std::sqrt(ex * ex + ey * ey + ez * ez) / scale))});
         if (!locked) setAimRay(mesh, cam, from);
     }
+    // the game's shake (exe 0x40eab0: blasts, a charge into a wall) moves what is drawn, not the aim or the drive
+    cam.eye[1] += (shakePrev + (shakeCur - shakePrev) * alpha) * scale;
     return true;
 }
 
@@ -366,6 +368,9 @@ void PlayerView::trackPosition(bool snapNow) {
         posPrev[i] = snapNow ? float(at[i]) / 65536.0f : posCur[i];
         posCur[i] = float(at[i]) / 65536.0f;
     }
+    const float shake = float(od::port::cameraState().shake >> 8);
+    shakePrev = snapNow ? shake : shakeCur;
+    shakeCur = shake;
     // the L1 / R1 follow (skateCamera): the orbit turns by as much as the body turned this tick, brought in over the
     // tick like the position; what the frames had not shown of the last tick's turn first
     const int yaw = int(pl.rotation.y) & 0xfff;
