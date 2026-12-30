@@ -42,6 +42,8 @@ struct Config {
     std::string fullscreenMode;
     bool vsync = true; // vsync= 0|1 (F1 Video, --vsync): presents wait for the display's refresh
     bool rayTracing = true; // ray_tracing= 0|1 (F1 Video, --rt): where the GPU has it; 0 = the sun's shadow map instead
+    float volume = 0.8f; // volume= 0..1 (F1 Som): the sound's master volume
+    bool mute = false;   // mute= (F1 Som)
     float haptics = 0.0f; // haptics= 0..2 (F1 Som), experimental: the DualSense actuators' strength (audio/haptics), 0 = off
     float hapticsStrength = 1.0f; // haptics_strength=: the strength the options page's line turns on (the last one used)
     std::string keys, pad, mouse;

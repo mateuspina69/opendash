@@ -23,6 +23,8 @@ game's options write back the settings changed in them.
 | `ps1_music` | PC version with `disc` set: `1` the PS1 disc's music in place of the PC version's recordings (the staff roll's song: `credits_music`) | `0` |
 | `extended_music` | PC version: `1` the dat folder's music; `0` the originals from a `musicas-originais` folder next to `dat` | `1` |
 | `credits_music` | the staff roll's song: `jp` (the PC version's) or `us` | `jp` |
+| `volume` | the sound's volume, 0 to 1 | `0.8` |
+| `mute` | `1` no sound | `0` |
 | `haptics` | **experimental:** a DualSense's actuators' strength, 0 (off) to 2 | `0` |
 | `haptics_strength` | the strength the options menu turns `haptics` on with: the last one used | `1` |
 | `story_save` | the save whose story state free play (F2, the stage browser) starts from: a slot number (`DASH2-NN.DAT` next to `dash2.exe`, only read), a path, or `none` | `DASH2-00.DAT` when it exists |

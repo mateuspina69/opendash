@@ -763,7 +763,9 @@ void PlayerView::audioInit(const od::Config& cfg, bool device) {
     try {
         mixer = std::make_unique<od::audio::Mixer>(discData ? std::filesystem::path() : cfg.datDir.parent_path() / "snd");
         if (device) mixer->open();
-        mixer->setMasterGain(audioVolume);
+        audioVolume = cfg.volume;
+        audioMute = cfg.mute;
+        mixer->setMasterGain(audioMute ? 0.0f : audioVolume);
         hapticGain = cfg.haptics;
         mixer->setHapticGain(hapticGain);
         if (device && hapticGain > 0.0f) mixer->openHaptics(); // experimental: off (0) opens no device

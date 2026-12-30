@@ -48,10 +48,15 @@ int main() {
           plain.smoothAnimations && !plain.sunShadows && !plain.sunDisc && !plain.particleLights && !plain.bloom &&
           !plain.ambientOcclusion && !plain.toon && !plain.outline && !plain.roundModels && plain.hdText &&
           plain.hdPanels && plain.responsiveMenu && plain.unifiedMenus && !plain.ps1Music && plain.haptics == 0.0f);
+    CHECK(plain.volume == 0.8f && !plain.mute);
     CHECK(plain.lang == "ptbr"); // an explicit language selection is preserved
     CHECK(plain.langDir == fs::path(u8"C:/Jogos/Mídia"));
     std::ofstream(root / "opendash.ini") << "data=pc\n";
     CHECK(od::loadConfig().lang == "jp");
+    std::ofstream(root / "opendash.ini") << "volume=0.25\nmute=1\n"; // the sound tab's, kept between runs
+    CHECK(od::loadConfig().volume == 0.25f && od::loadConfig().mute);
+    std::ofstream(root / "opendash.ini") << "volume=loud\n";
+    CHECK(od::loadConfig().volume == 0.8f);
     fs::current_path(previous);
     fs::remove_all(root);
     return testResult("test_config");

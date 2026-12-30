@@ -502,10 +502,11 @@ void App::drawDebugMenu() {
         if (playerView.ok && ImGui::BeginTabItem("Som e idioma")) {
             if (playerView.mixer) {
                 ImGui::SeparatorText("Som");
-                ImGui::Checkbox("mudo", &playerView.audioMute);
+                if (ImGui::Checkbox("mudo", &playerView.audioMute)) od::saveConfigValue("mute", playerView.audioMute ? "1" : "0");
                 ImGui::SameLine();
                 ImGui::SetNextItemWidth(160);
-                ImGui::SliderFloat("volume", &playerView.audioVolume, 0.0f, 1.0f, "%.2f");
+                ImGui::SliderFloat("volume", &playerView.audioVolume, 0.0f, 1.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+                if (ImGui::IsItemDeactivatedAfterEdit()) od::saveConfigValue("volume", std::to_string(playerView.audioVolume));
                 ImGui::SameLine();
                 ImGui::Checkbox("log", &playerView.audioLog);
                 if (!playerView.mixer->hasDevice()) ImGui::TextDisabled("sem dispositivo de audio (silencioso)");

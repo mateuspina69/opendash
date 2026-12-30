@@ -117,6 +117,13 @@ Config configFromValues(const std::map<std::string, std::string>& values) {
         if (key == "fullscreen_mode") cfg.fullscreenMode = trim(value);
         if (key == "vsync") cfg.vsync = trim(value) != "0";
         if (key == "ray_tracing") cfg.rayTracing = trim(value) != "0";
+        if (key == "volume") {
+            const std::string text = trim(value);
+            char* end = nullptr;
+            const float volume = std::strtof(text.c_str(), &end);
+            if (end != text.c_str() && volume >= 0.0f && volume <= 1.0f) cfg.volume = volume;
+        }
+        if (key == "mute") cfg.mute = trim(value) == "1";
         if (key == "haptics") cfg.haptics = std::strtof(trim(value).c_str(), nullptr);
         if (key == "haptics_strength") {
             const float strength = std::strtof(trim(value).c_str(), nullptr);
