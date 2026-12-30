@@ -17,6 +17,7 @@ constexpr int kPs1Column = 2;   // the PS1 scripts' unit (2 px)
 
 uint32_t gNameBank = 0; // the name bank set (0: none, the exe's system strings TableId::MenuBankItemNames)
 std::map<uint32_t, uint32_t> gRedirect; // exe bank -> the pack's copy
+PackKeyNames gKeyNames;
 bool gPs1Text = false;                  // a Latin pack's PS1 conventions are on (in a window's scope: for its text)
 bool gLatinDat = false;                 // the .DAT files' own text is Latin: PS1 columns, the PC's encoding
 std::array<uint8_t, 256> gPs1Widths{};
@@ -42,6 +43,9 @@ uint32_t bankRedirect(uint32_t b) {
     const auto it = gRedirect.find(b);
     return it == gRedirect.end() ? b : it->second;
 }
+
+void setPackKeyNames(PackKeyNames names) { gKeyNames = names; }
+PackKeyNames packKeyNames() { return gKeyNames; }
 
 void setPs1Text(bool on) { gPs1Text = on; }
 bool ps1Text() { return gPs1Text && !gLatinDat; }

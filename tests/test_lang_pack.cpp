@@ -8,6 +8,7 @@
 #include "engine/dat.hpp"
 #include "engine/game_file.hpp"
 #include "engine/lang_pack.hpp"
+#include "engine/ps1_exe_banks.hpp"
 
 namespace fs = std::filesystem;
 
@@ -38,6 +39,13 @@ int main(int argc, char** argv) {
         ++exeBanks;
     }
     CHECK(exeBanks == 27);
+    { // the buttons' names (fb 22): each ends as an inserted text does, and every pad layout names one of them
+        const auto names = fromDisc->file("exe/key_names.bin"), layouts = fromDisc->file("exe/key_layouts.bin");
+        CHECK(od::rd16(names.data()) == 2 * (od::kPs1KeyNames + 1) && names.size() > 3 && names.back() == 0xff);
+        CHECK(names[names.size() - 3] == 0xfb && names[names.size() - 2] == 0x1f);
+        CHECK(layouts.size() == od::kPs1KeyLayouts * od::kPs1LayoutNames);
+        for (const uint8_t n : layouts) CHECK(n < od::kPs1KeyNames);
+    }
     CHECK(!fromDisc->has("msg/NOSUCH.bin"));
     CHECK(fromDisc->has("art/TITLE.bin") && fromDisc->file("art/TITLE.bin") == fromFolder->file("art/TITLE.bin"));
     CHECK(!fromDisc->has("art/GAME.bin")); // not read from the disc yet

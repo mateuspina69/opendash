@@ -37,4 +37,11 @@ std::vector<uint8_t> ps1QuizAnswers(const DiscImage& disc);
 // MenuBankShopPriceStrings; throws std::runtime_error when they are not there
 std::vector<uint8_t> ps1ShopPrices(const DiscImage& disc);
 
+// fb 22's key names of SLUS_011.40 (the PC's TextScriptKeyNameBank, in the PS1's form: the names of the pad's buttons), the
+// pack's exe/key_names.bin, and the name each pad layout shows for the text's 12 (6 layouts x 12 bytes), its
+// exe/key_layouts.bin; throw std::runtime_error when they are not there
+constexpr size_t kPs1KeyNames = 22, kPs1KeyLayouts = 6, kPs1LayoutNames = 12;
+std::vector<uint8_t> ps1KeyNames(const DiscImage& disc);
+std::vector<uint8_t> ps1KeyNameLayouts(const DiscImage& disc);
+
 } // namespace od

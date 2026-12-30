@@ -299,6 +299,7 @@ void PlayerView::setVoiceLanguage(od::lang::Language l) {
 void PlayerView::loadExeBanks() {
     od::port::MenuBanks b = od::port::exeMenuBanks();
     std::vector<std::pair<uint32_t, uint32_t>> redirects;
+    od::port::PackKeyNames keyNames;
     uint32_t quizAnswers = 0; // the pack's quiz (content/calbania/st32_quiz): its answers, with its question bank
     if (pack) {
         if (!files.mapped(kLangBanks, kLangBanksSize)) files.zero(kLangBanks, kLangBanksSize);
@@ -364,6 +365,11 @@ void PlayerView::loadExeBanks() {
             if (quiz != 0 || quizAnswers != 0) SDL_Log("lang: the quiz of %s is incomplete: Japanese", pack->id().c_str());
             quiz = quizAnswers = 0;
         }
+        if (!od::lang::pcScript(language)) { // the buttons' names in the texts, with the pad layouts' table or not at all
+            put("key_names", keyNames.bank);
+            put("key_layouts", keyNames.layouts);
+            if (keyNames.bank == 0 || keyNames.layouts == 0) keyNames = {};
+        }
         redirects = {{od::stateAddress(od::TableId::SaveMenusCardMessageBank), sys},
                      {od::stateAddress(od::TableId::SaveMenusLoadTextBank), load},
                      {od::stateAddress(od::TableId::SaveMenusSaveTextBank), save},
@@ -378,6 +384,7 @@ void PlayerView::loadExeBanks() {
     if (bigMessageBank) od::port::setBankRedirect(od::port::kMessageBank, kBigMessageBank); // loadMessageBank's
     od::port::setMenuBanks(b);
     od::port::setQuizLocale(quizAnswers);
+    od::port::setPackKeyNames(keyNames);
     // a pack in the PC's format (engine/lang pcScript): the PC's conventions, as without a pack
     const bool latinPack = pack != nullptr && !od::lang::pcScript(language);
     od::port::setPs1Text(latinPack);

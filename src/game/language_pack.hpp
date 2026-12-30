@@ -21,6 +21,13 @@ uint32_t systemString(uint16_t id);
 // 0x8b656c); packBank 0 = the exe's own again
 void setBankRedirect(uint32_t exeBank, uint32_t packBank);
 void clearBankRedirects();
+// A Latin pack's key names (fb 22, game/text_script keyNameText): the PS1's bank and the names of each pad layout, mapped
+// by the host; 0 = none (the data's own)
+struct PackKeyNames {
+    uint32_t bank = 0, layouts = 0;
+};
+void setPackKeyNames(PackKeyNames names);
+PackKeyNames packKeyNames();
 uint32_t bankRedirect(uint32_t exeBank); // the bank read for `exeBank`
 
 // A Latin pack's texts (every bank a PS1 one): fb 06 widths in 2 px units (PS1 0x8a = PC 0x17 columns of 12 px), and

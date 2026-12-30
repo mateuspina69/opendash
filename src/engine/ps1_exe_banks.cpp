@@ -47,6 +47,8 @@ constexpr const char* kQuizFile = "DAT/ST32T.BIN";
 constexpr uint32_t kQuizAnswers = 0x4a74;
 constexpr const char* kShopPricesFile = "DAT/ST0AT.BIN";
 constexpr uint32_t kShopPrices = 0xa894;
+constexpr const char* kKeyNamesFile = "SLUS_011.40";
+constexpr uint32_t kKeyNames = 0x609b0, kKeyLayouts = 0x5c0b8;
 constexpr int kSystemNoSave = 0xb, kSystemNoSaveText = 0xd;
 
 } // namespace
@@ -95,6 +97,31 @@ std::vector<uint8_t> ps1ShopPrices(const DiscImage& disc) {
             throw std::runtime_error(std::string("PS1 exe banks: the shop prices are not at ") + kShopPricesFile);
     }
     return {shop.begin() + kShopPrices, shop.begin() + kShopPrices + 7 * 12};
+}
+
+std::vector<uint8_t> ps1KeyNames(const DiscImage& disc) {
+    const std::vector<uint8_t> d = disc.file(kKeyNamesFile);
+    const auto fail = [] { throw std::runtime_error(std::string("PS1 exe banks: no key names at ") + kKeyNamesFile); };
+    // (the bank's offsets run one past its names: the bank after it)
+    if (kKeyNames + 2 * (kPs1KeyNames + 1) > d.size() || rd16(d.data() + kKeyNames) != 2 * (kPs1KeyNames + 1)) fail();
+    const size_t size = rd16(d.data() + kKeyNames + 2 * kPs1KeyNames);
+    if (kKeyNames + size > d.size()) fail();
+    for (size_t k = 1; k <= kPs1KeyNames; ++k) { // each name ends as an inserted text does: fb 1f, ff
+        const size_t end = rd16(d.data() + kKeyNames + 2 * k);
+        if (end < 2 * (kPs1KeyNames + 1) + 3 || end > size) fail();
+        const uint8_t* p = d.data() + kKeyNames + end;
+        if (p[-3] != 0xfb || p[-2] != 0x1f || p[-1] != 0xff) fail();
+    }
+    return {d.begin() + kKeyNames, d.begin() + kKeyNames + std::ptrdiff_t(size)};
+}
+
+std::vector<uint8_t> ps1KeyNameLayouts(const DiscImage& disc) {
+    const std::vector<uint8_t> d = disc.file(kKeyNamesFile);
+    constexpr size_t kSize = kPs1KeyLayouts * kPs1LayoutNames;
+    if (kKeyLayouts + kSize > d.size() ||
+        !std::all_of(d.begin() + kKeyLayouts, d.begin() + kKeyLayouts + kSize, [](uint8_t n) { return n < kPs1KeyNames; }))
+        throw std::runtime_error(std::string("PS1 exe banks: no key name layouts at ") + kKeyNamesFile);
+    return {d.begin() + kKeyLayouts, d.begin() + kKeyLayouts + kSize};
 }
 
 } // namespace od

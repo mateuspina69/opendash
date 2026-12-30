@@ -125,27 +125,28 @@ void jumpTo(MessageWindow& w, uint8_t t) {
 
 // fb 22 k (logic exe 0x55a6e0 / layout 0x55a780): into the key-name string k of the exe bank TableId::TextScriptKeyNameBank, its first glyph
 // patched with the key bound to the pad button keyNameButtons[k] (k = kKeyNamePair: L1's and R1's)
-void insertKeyName(uint32_t& read, uint32_t& ret) {
+void insertKeyName(const MessageWindow& w, uint32_t& read, uint32_t& ret) {
     const uint32_t p = read;
     const uint8_t k = TextBytes(p).byte(2);
     read = p + 3;
     ret = p + 3;
-    read = keyNameText(k);
+    read = keyNameText(w, k);
 }
 
 } // namespace
 
 // fb 22 k's string. The PS1's bank is by the pad's layout (its table of layouts x 12 gives the bank's message, the pad's
 // button glyph); the PC's is by k, its first glyph patched with the key bound to the pad button keyNameButtons[k]
-// (k = kKeyNamePair: L1's and R1's)
-uint32_t keyNameText(uint8_t k) {
-    const MessageBank bank(stateAddress(TableId::TextScriptKeyNameBank));
-    if (dataSource().hasTable({TableId::TextScriptKeyNameLayouts, 0})) {
+// (k = kKeyNamePair: L1's and R1's). OpenDash: a pack's text over the PC's data has the pack's names, in the PS1's form
+uint32_t keyNameText(const MessageWindow& w, uint8_t k) {
+    const PackKeyNames pack = ps1Window(w) && !latinDat() ? packKeyNames() : PackKeyNames{};
+    const MessageBank bank(pack.bank != 0 ? pack.bank : stateAddress(TableId::TextScriptKeyNameBank));
+    if (pack.bank != 0 || dataSource().hasTable({TableId::TextScriptKeyNameLayouts, 0})) {
         constexpr uint8_t kAnalogPad = 7;
         constexpr uint32_t kLayoutNames = 12, kAnalogLayouts = 3;
         const GameOptions& o = gameOptions();
         const uint32_t layout = pad0().typeByte() == kAnalogPad ? o.controllerLayout + kAnalogLayouts : o.controlOption;
-        const DataArray<uint8_t> layouts(stateAddress(TableId::TextScriptKeyNameLayouts));
+        const DataArray<uint8_t> layouts(pack.bank != 0 ? pack.layouts : stateAddress(TableId::TextScriptKeyNameLayouts));
         return bank.message(layouts[size_t(layout * kLayoutNames + k)]);
     }
     // OpenDash: the PC's table has 10 key names (8 R2, 9 L2: the camera's and the lock-on's help); read as 8 before, k 9
@@ -351,7 +352,9 @@ void jumpToMessage(MessageWindow& w, int16_t id) {
 int glyphAdvance(MessageWindow& w) {
     uint32_t p = w.layoutAt;
     const uint8_t b = TextBytes(p).byte(0);
-    if (ps1Window(w) && ps1WidthsLoaded()) { // a pack window: the PS1 glyph routine's advance (one byte, no ruby)
+    // a pack window: the PS1 glyph routine's advance (one byte, no ruby). A two-byte glyph there is of a text of the PC's
+    // inserted into it (a key name no pack has): read as one byte, the layout ran past its end mark and closed the window
+    if (b < kGlyphTwoByte && ps1Window(w) && ps1WidthsLoaded()) {
         w.layoutAt = p + 1;
         return ps1Advance(b);
     }
@@ -803,7 +806,7 @@ uint32_t runLogicCode(MessageWindow& w, uint32_t index) {
         return kCodeGoOn;
     }
     case RoutineId::TextLogicInsertKeyName: // only when not already inside an inserted text
-        if (w.readReturn == 0) insertKeyName(w.readAt, w.readReturn);
+        if (w.readReturn == 0) insertKeyName(w, w.readAt, w.readReturn);
         return kCodeGoOn;
     case RoutineId::TextLogicInsertTime:
         insertTime(w, w.readAt, w.readReturn);
@@ -1075,7 +1078,7 @@ void runLayoutCode(MessageWindow& w, uint32_t index) {
         }
         return;
     }
-    case RoutineId::TextLayoutInsertKeyName: insertKeyName(w.layoutAt, w.layoutReturn); return;
+    case RoutineId::TextLayoutInsertKeyName: insertKeyName(w, w.layoutAt, w.layoutReturn); return;
     case RoutineId::TextLayoutInsertTime: insertTime(w, w.layoutAt, w.layoutReturn); return;
     case RoutineId::TextLayoutInsertPlace: insertPlace(w, w.layoutAt, w.layoutReturn); return;
     case RoutineId::TextLayoutInsertRecordName: insertRecordName(w, w.layoutAt, w.layoutReturn); return;

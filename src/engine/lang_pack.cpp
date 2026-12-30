@@ -253,6 +253,8 @@ public:
         for (const Ps1ExeBank& b : ps1ExeBanks())
             makers_[std::string("exe/") + b.name + ".bin"] = [this, &b] { return ps1ExeBank(*disc_, b); };
         makers_["exe/quiz_answers.bin"] = [this] { return ps1QuizAnswers(*disc_); };
+        makers_["exe/key_names.bin"] = [this] { return ps1KeyNames(*disc_); };
+        makers_["exe/key_layouts.bin"] = [this] { return ps1KeyNameLayouts(*disc_); };
 
         // art/TITLE.bin: b"ODVR", u32 count, {u16 x, y, w, h, w * h u16} (the rects over TITLE.DAT's)
         makers_["art/TITLE.bin"] = [this] {
