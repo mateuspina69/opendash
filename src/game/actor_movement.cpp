@@ -48,7 +48,9 @@ void rotateByYaw(int yaw, int x, int y, int z, int32_t out[3]) {
     const int s = fixedSin(yaw), c = fixedCos(yaw);
     // the exe's Ry(yaw) = [c 0 s; 0 4096 0; -s 0 c] (its product with the identity is exact)
     const int16_t m[9] = {int16_t(c), 0, int16_t(s), 0, kFixedOne, 0, int16_t(-s), 0, int16_t(c)};
-    const int64_t v[3] = {x, y, z};
+    // the exe's 32-bit << 12 drops what is above 20 bits: a table's s16 read unsigned and shifted is negative again
+    const auto s20 = [](int c20) { return int64_t(int32_t(uint32_t(c20) << 12) >> 12); };
+    const int64_t v[3] = {s20(x), s20(y), s20(z)};
     for (int i = 0; i < 3; ++i) out[i] = int32_t(m[i * 3 + 2] * v[2] + m[i * 3 + 1] * v[1] + m[i * 3] * v[0]);
 }
 
