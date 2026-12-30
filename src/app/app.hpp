@@ -293,8 +293,12 @@ struct App {
     TitleScreen titleScreen; // the boot / title flow (game/title): the default start
     GamePacer pacer;         // the exe's frame pacer: when the title / game frames run (app/game_pacer)
     int paceFrames = 0;      // this sim step's game frames (title task or the game loop)
-    // the title task or a run it started: the steps follow the exe's pacer, not the 30 Hz grid
-    bool paced() const { return titleScreen.active || titleScreen.inGame; }
+    // the title task or the game, started by the title or not (F1, the command line): the steps follow the exe's pacer,
+    // not the 30 Hz grid (the flooded rooms run at 20 / s). On the grid: a scripted run without the title (its scripts
+    // count the steps) and a co-op session's game (its worlds run at 30 / s)
+    bool paced() const {
+        return titleScreen.active || titleScreen.inGame || (playerView.play && !scripted && !playerView.ownWorld);
+    }
     od::AaBackend aaBackend = od::AaBackend::Auto;
     od::AaQuality aaQuality = od::AaQuality::NativeAA;
     bool vsync = true;

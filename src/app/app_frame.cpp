@@ -233,7 +233,7 @@ void App::simStep(int gameFrames) {
             ly = float(((ps1 & 0x40) != 0) - ((ps1 & 0x10) != 0));
         }
         static uint64_t paceTicks = 0, paceSteps = 0; // logic ticks per sim step, logged every 150 steps
-        if (titleScreen.inGame) { // a run the title started: the game's pace (app/game_pacer)
+        if (paced()) { // the game's pace (app/game_pacer)
             for (int f = paceFrames; f > 0 && playerView.play; --f, ++paceTicks)
             {
                 if (godArg) od::port::player().hitPoints = od::port::player().maxHitPoints;
@@ -331,8 +331,8 @@ void App::updateCamera() {
     // logic runs at 30 Hz; frames in between show the blend of the last two ticks (one tick of latency)
     alpha = std::clamp(float(accumulator) / float(kSimStepNs), 0.0f, 1.0f);
     if (playerView.play) { // blend over the logic tick's own period (pace 3 under water: 20 / s, not every 30 Hz step)
-        alpha = titleScreen.inGame ? pacer.phase() // the game frame's real interval (app/game_pacer)
-                                   : std::clamp(float(SDL_GetTicksNS() - playerView.logicNs) / float(kSimStepNs), 0.0f, 1.0f);
+        alpha = paced() ? pacer.phase() // the game frame's real interval (app/game_pacer)
+                        : std::clamp(float(SDL_GetTicksNS() - playerView.logicNs) / float(kSimStepNs), 0.0f, 1.0f);
     }
     if (playerView.play && playerView.modern) { // right stick orbits (per frame, any frame rate)
         float rx = 0.0f, ry = 0.0f;

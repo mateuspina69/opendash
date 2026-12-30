@@ -120,7 +120,7 @@ void App::frame() {
         accumulator = 0;
         pacer.tick(step);
         while (paced() && pacer.next(od::port::display().pace)) simStep(1);
-    } else { // the viewer: fixed 30 Hz steps
+    } else { // the viewer, the scripted runs, a co-op session's game: fixed 30 Hz steps
         accumulator += step;
         while (accumulator >= kSimStepNs) {
             simStep(0);
