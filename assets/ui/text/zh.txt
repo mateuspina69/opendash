@@ -84,6 +84,7 @@ langrow.2=语音
 langrow.3=字幕
 onoff.0=关
 onoff.1=开
+subtitles.none=目前无字幕。 OpenDash本身无字幕， 需要安装语言文件。
 langdesc.jp=PC版原版的日语。
 langdesc.en=美版PlayStation的英语。
 langdesc.ptbr=由英语翻译的巴西爱好者葡萄牙语。

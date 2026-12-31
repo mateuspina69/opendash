@@ -68,6 +68,7 @@ langver.1=De l'anglais (fans)
 langver.2=Du japonais (IA)
 langver.3=Japonais, noms US (IA)
 langver.4=De l'anglais US (IA)
+subtitles.none=Rien à afficher : les sous-titres viennent de packs de langue, et OpenDash n'en inclut aucun.
 langdesc.jp=Le texte japonais original de la version PC.
 langdesc.en=Le script anglais de la version américaine PlayStation.
 langdesc.ptbr=Traduction de fans brésilienne (fandub), faite depuis l'anglais.

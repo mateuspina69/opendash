@@ -73,6 +73,19 @@ To run from the USA PS1 disc (`SLUS_011.40`, a `.cue` with its raw `.bin` tracks
 `disc=<path to .cue>` and `lang=en` in `opendash.ini`. It starts without the PC installation; see
 [PS1 setup](docs/ps1_disc.md#running-the-disc-data-source-2026-10-25).
 
+## Languages and subtitles
+
+OpenDash has the languages of your copy of the game: Japanese with the PC version, English (text and voices) with the
+USA PS1 disc. The PC version has both when `disc` also points to the disc image.
+
+Everything else comes in **language packs**: the other languages, and the subtitles of the voiced cutscenes in any
+language, English included. **OpenDash does not include or distribute any pack.** A pack holds the game's script, which
+is Capcom's, so it cannot be in this repository or in the releases: you have to get it elsewhere. Without a pack the
+Subtitles option has nothing to show.
+
+A pack is a folder named by its language code (`es`, `fr`, `ptbr`...) inside `lang/`, next to the executable, or inside
+the folder set in `lang_dir`. Choose it in the game's options, in Language.
+
 ## Tests
 
 The tests compare OpenDash with data recorded from your own copy of the game. That data is derived from the game and

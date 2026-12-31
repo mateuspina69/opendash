@@ -57,6 +57,7 @@ opt.80e0=SE
 equip.head.0=Buster
 equip.head.2=Equipamento
 equip.head.4=Arma especial
+subtitles.none=Nada para mostrar: as legendas vêm em pacotes de idioma, e o OpenDash não inclui nenhum.
 langdesc.jp=O texto japonês original da versão de PC.
 langdesc.en=O roteiro em inglês da versão americana de PlayStation. Combina com o áudio em inglês ou em Português (BR).
 langdesc.ptbr=Tradução feita por fãs a partir do roteiro em inglês. Combina com a dublagem em português (BR) ou com o áudio em inglês.

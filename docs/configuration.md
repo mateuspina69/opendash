@@ -17,8 +17,8 @@ game's options write back the settings changed in them.
 | `disc` | the PS1 disc's `.cue` (its `.bin` tracks next to it); needed by `data=disc`, and it also provides the English text and voices with `data=pc` | none |
 | `lang` | `jp` (the PC version's text), `en` (from the PS1 disc), or the code of a language pack in `lang_dir` | `jp`; `en` with `data=disc` |
 | `voice_lang` | the voices' language apart from the text's: `jp` (PC), `en` (the disc), or a language pack with voices | the text's |
-| `lang_dir` | the folder of the language packs (one subfolder per language code) | `lang/` next to `opendash.exe` |
-| `subtitles` | `1`: subtitles for the voiced lines with no text window, from the language pack; `0`: none | `1` |
+| `lang_dir` | the folder of the language packs (one subfolder per language code). OpenDash includes none: see [Languages and subtitles](../README.md#languages-and-subtitles) | `lang/` next to `opendash.exe` |
+| `subtitles` | `1`: subtitles for the voiced lines with no text window, from the language pack (without one, English included, there is nothing to show); `0`: none | `1` |
 | `subtitles_direct` | `1`: with voices in another language than the text, the subtitles translate what is spoken (where the pack has it); `0`: the script | `1` |
 | `ps1_music` | PC version with `disc` set: `1` the PS1 disc's music in place of the PC version's recordings (the staff roll's song: `credits_music`) | `0` |
 | `extended_music` | PC version: `1` the dat folder's music; `0` the originals from a `musicas-originais` folder next to `dat` | `1` |

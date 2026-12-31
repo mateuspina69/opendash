@@ -57,6 +57,7 @@ opt.80e0=Эффекты
 equip.head.0=BUSTER EQUIP
 equip.head.2=BODY EQUIP
 equip.head.4=SPECIALWEAPON EQUIP
+subtitles.none=Показывать нечего: субтитры идут в языковых пакетах, а в OpenDash их нет.
 langdesc.jp=Оригинальный японский текст PC-версии.
 langdesc.en=Английский сценарий американского издания для PlayStation. Под английскую или португальскую (BR) озвучку.
 langdesc.ptbr=Бразильский португальский, фанатский перевод с английского. Под португальскую (BR) или английскую озвучку.

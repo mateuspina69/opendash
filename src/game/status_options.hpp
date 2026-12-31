@@ -36,6 +36,10 @@ struct OptionsHost {
     std::function<int()> voiceLanguageCount;
     // what a text language is (UTF-8, in OpenDash's own texts' language; nullptr = none): shown under the row
     std::function<const char*(int)> languageDescription;
+    // whether a language pack is there at all, and a subtitles file for that text and those voices: OpenDash ships
+    // none, so the language window says where they come from
+    std::function<bool()> packsInstalled;
+    std::function<bool(int text, int voice)> subtitlesInstalled;
     // the view row's choice (0 reversed, 1 normal) while OpenDash's camera is in use (the modern controls), -1 with the
     // original's: then the row is the save's GameOptions::lookDirection; a change: apply + persist
     std::function<int()> ownView;

@@ -295,7 +295,8 @@ private:
             s.filterName = "PS1 disc image", s.filter = "cue";
         }
         add(path("lang_dir", "Language packs folder",
-                 "The folder of the language packs: one subfolder per language code (ptbr, es, de...).", Kind::Folder,
+                 "The folder of the language packs: one subfolder per language code (ptbr, es, de...). OpenDash does not "
+                 "include any: a pack holds the game's script, so you get it elsewhere.", Kind::Folder,
                  "lang, next to opendash.exe"))
             .env = "OPENDASH_LANG_DIR";
         add(path("texture_pack", "Texture pack (experimental)",
@@ -319,7 +320,7 @@ private:
         {
             Setting& s = add(choice("lang", "Text language",
                                     "The language of the text: the game's script, the menus and OpenDash's own words. "
-                                    "The list is what your game data and language packs offer.",
+                                    "The list is what your game data and the language packs you add offer.",
                                     {}, ""));
             s.def = [this] { return get("data") == "disc" ? std::string("en") : std::string("jp"); };
             s.env = "OPENDASH_LANG";
@@ -329,8 +330,9 @@ private:
                    "voices.",
                    {}, ""));
         add(toggle("subtitles", "Subtitles",
-                   "Subtitles for the voiced lines that have no text window (the cutscenes' voices, the barks), from "
-                   "the language pack.",
+                   "Subtitles for the voiced lines that have no text window (the cutscenes' voices, the barks). They "
+                   "come in a language pack, English included; OpenDash does not include any, and without one nothing "
+                   "shows.",
                    true));
         add(toggle("subtitles_direct", "Subtitles of the spoken words",
                    "When the voices are in another language than the text, the subtitles translate what is spoken "
@@ -1085,8 +1087,8 @@ private:
                                                                            : od::unquoted(get("disc")),
              discProblem_, "disc");
         txt(regular_,
-            "Both run every language pack in the lang folder and the texture packs. Co-op players must all use the "
-            "same game data.",
+            "Both run the language packs in the lang folder and the texture packs; OpenDash includes neither. Co-op "
+            "players must all use the same game data.",
             48, 640, 14, kFaint);
         if (envWins(at("data")))
             txt(regular_, "OPENDASH_DATA is set in the environment: it chooses the game data, whatever is picked here.",

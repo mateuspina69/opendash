@@ -629,6 +629,18 @@ int App::init() {
         h.textLanguageOffered = [&](int l) { return playerView.packOffered(od::lang::Language(l)); };
         h.languageName = [](int l) { return od::lang::menuName(od::lang::Language(l)); };
         h.voiceLanguageCount = [] { return od::lang::kVoiceLanguageCount; };
+        h.packsInstalled = [&] {
+            for (int k = 0; k < od::lang::kLanguageCount; ++k)
+                if (od::lang::packAvailable(playerView.langDir, od::lang::Language(k))) return true;
+            return false;
+        };
+        h.subtitlesInstalled = [&](int text, int voice) {
+            const auto t = od::lang::Language(text), v = od::lang::Language(voice);
+            std::error_code ec;
+            return std::filesystem::is_regular_file(Subtitles::fileFor(playerView.langDir, od::lang::code(t),
+                                                                       od::lang::code(v), od::lang::fromJapanese(t)),
+                                                    ec);
+        };
         h.ownView = [&] { return !playerView.modern ? -1 : playerView.invertCamera ? 0 : 1; };
         h.setOwnView = [&](int v) {
             playerView.invertCamera = v == 0;

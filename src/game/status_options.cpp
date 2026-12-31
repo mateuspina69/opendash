@@ -1274,6 +1274,7 @@ int gEditLang[6] = {0, 0, 1, 0, 1, 1}; // the text's, the voices' language, the 
                                        // the furigana being edited
 constexpr int kLangTop = 0x20; // the language box starts higher than the exe's 0x48 (its notes go under the rows)
 int gLangNoteLines = 0;   // the note lines drawn under the rows (the box grows by them)
+bool gLangPacks = true;   // a language pack is installed (asked when the window opens)
 // OpenDash (Herbert): the text is a language and a version of it -- the rows Text (Japanese / English / Portuguese),
 // Version (only when that language has more than one: the release's or the fandub, faithful to the Japanese, faithful
 // with the US names; what the picked one is goes under the box), Voices, Subtitles (the cutscenes' lines on / off)
@@ -1323,6 +1324,7 @@ void optionsLanguage(StatusScreen& s) {
         gEditLang[2] = subs ? int(gHost.subtitles()) : 1;
         gEditLang[4] = gHost.textSize ? std::clamp(gHost.textSize(), 0, 2) : 1;
         gEditLang[5] = gameOptions().ruby ? 1 : 0;
+        gLangPacks = !gHost.packsInstalled || gHost.packsInstalled();
         lines = langRows(rows, voices, subs);
     } else if (st == uint8_t(RowStep::Cursor)) {
         const uint8_t p = optionsOverlayPointer(s, lines) ? 0 : uint8_t(menuPadPressed()); // OpenDash: the mouse's line
@@ -1522,11 +1524,21 @@ void optionsLanguage(StatusScreen& s) {
                 f.h = 8;
             }
         }
-        // OpenDash: what the text language being picked is (which voices it suits), wrapped under the box
+        // OpenDash: what the text language being picked is (which voices it suits), wrapped under the box; without a
+        // pack, that the row's other choices come in one
         gLangNoteLines = 0;
         const LangRow onRow = rows[std::min<int>(int8_t(s.step), lines - 1)];
-        if (const char* d = (onRow == LangRow::Text || onRow == LangRow::Version) && gHost.languageDescription
-                                ? gHost.languageDescription(gEditLang[0]) : nullptr) {
+        const char* d = nullptr;
+        if (onRow == LangRow::Text || onRow == LangRow::Version) {
+            if (!gLangPacks) d = word("langpack.none");
+            if (!d && gHost.languageDescription) d = gHost.languageDescription(gEditLang[0]);
+        } else if (onRow == LangRow::Voices && !gLangPacks) {
+            d = word("langpack.none");
+        } else if (onRow == LangRow::Subtitles && gHost.subtitlesInstalled &&
+                   !gHost.subtitlesInstalled(gEditLang[0], gEditLang[1])) {
+            d = word("subtitles.none");
+        }
+        if (d) {
             // (Herbert: a gap between the lines and the note, the note in red -- not read as one more line; 0xBBGGRR,
             // 0x80 = 1.0)
             gLangNoteLines = noteDraw(d, lang, kLangBoxX + 0x0c, kLangTop + lines * langStep(lines) + 4 + kLangNoteGap, 0x110,

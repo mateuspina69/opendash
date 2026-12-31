@@ -84,6 +84,7 @@ langrow.2=음성
 langrow.3=자막
 onoff.0=끄기
 onoff.1=켜기
+subtitles.none=표시할 자막이 없습니다. 자막은 OpenDash에 없으며 언어 파일이 따로 필요합니다.
 langdesc.jp=PC판 원래의 일본어입니다.
 langdesc.en=미국판 플레이스테이션의 영어입니다.
 langdesc.ptbr=영어에서 번역한 브라질 팬 번역 포르투갈어입니다.
