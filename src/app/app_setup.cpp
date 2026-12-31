@@ -471,6 +471,7 @@ int App::init() {
         playerView.logSkateCam = !playScript.empty();
         playerView.audioInit(cfg, audioArg && (!scripted || audioDeviceArg)); // scripted runs: silent (no device)
         playerView.langDir = cfg.langDir;
+        playerView.invertCamera = cfg.invertCamera;
         subtitles.enabled = cfg.subtitles;
         subtitles.direct = cfg.subtitlesDirect;
         setTextLanguage(od::lang::parseLanguage(langArg.empty() ? cfg.lang : langArg));
@@ -628,6 +629,11 @@ int App::init() {
         h.textLanguageOffered = [&](int l) { return playerView.packOffered(od::lang::Language(l)); };
         h.languageName = [](int l) { return od::lang::menuName(od::lang::Language(l)); };
         h.voiceLanguageCount = [] { return od::lang::kVoiceLanguageCount; };
+        h.ownView = [&] { return !playerView.modern ? -1 : playerView.invertCamera ? 0 : 1; };
+        h.setOwnView = [&](int v) {
+            playerView.invertCamera = v == 0;
+            od::saveConfigValue("invert_camera", v == 0 ? "1" : "0");
+        };
         h.languageDescription = [&](int l) -> const char* { // assets/ui/text/<ui language>.txt langdesc.<code>
             const std::string* w = vectorUi.word(std::string("langdesc.") + od::lang::code(od::lang::Language(l)));
             return w ? w->c_str() : nullptr;

@@ -60,6 +60,7 @@ struct Config {
     // the menus' ones, what the original has (shot_cancel=) and the small ones that do not change the
     // picture nor how it plays much; modern_controls= is asked at the first opening (app/controls_question)
     bool modernControls = false; // modern_controls=: the mouse's camera, moving where it looks, the free aim
+    bool invertCamera = false;   // invert_camera= 0|1 (the options' View row, --setup): up looks down with that camera
     bool movingFire = false, shotCancel = true, steadyLockOn = true, quickExits = true, quickDoorExits = false;
     bool sky3d = false, smoothAnimations = true;
     bool sunShadows = false, sunDisc = false, bloom = false, ambientOcclusion = false, toon = false, outline = false;

@@ -342,7 +342,7 @@ void App::updateCamera() {
             if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_RIGHT_STICK)) playerView.orbitBehind();
         }
         auto dz = [](float v) { return std::abs(v) < 0.15f ? 0.0f : (v - std::copysign(0.15f, v)) / 0.85f; };
-        playerView.orbit(dz(rx) * 2.6f * dt, dz(ry) * 1.6f * dt);
+        playerView.look(dz(rx) * 2.6f * dt, dz(ry) * 1.6f * dt);
         if (orbitSpin != 0.0f) playerView.orbit(orbitSpin * dt, 0.0f);
         if (orbitTilt != 0.0f) playerView.orbit(0.0f, orbitTilt * dt);
     }

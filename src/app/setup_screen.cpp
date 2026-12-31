@@ -471,6 +471,15 @@ private:
                     {"pequeno", "Small", ""}},
                    "medio"));
 
+        {
+            Setting& s = add(toggle("invert_camera", "Invert camera",
+                                    "With the modern controls, moving the mouse or the right stick up looks down. The "
+                                    "game's options have it too (View). The original's controls keep their own choice, "
+                                    "in the save.",
+                                    false));
+            s.shown = [this] { return get("modern_controls") == "1"; };
+        }
+
         // ---- improvements: OpenDash's changes to the game (game/improvements), with their defaults (engine/config);
         // the ones not under "Look" or "Language & sound" ----
         const auto improvement = [this](const char* key, const char* label, const char* help, bool on = false) {
@@ -567,7 +576,7 @@ private:
                  {"Look",
                   {idx("fog"), idx("fog_distance"), idx("water"), idx("weather"),
                    idx("particle_lights"), idx("dissolve"), idx("clearance"), idx("texture_pack")}},
-                 {"Game", {idx("button_style"), idx("text_size"), idx("keys")}},
+                 {"Game", {idx("invert_camera"), idx("button_style"), idx("text_size"), idx("keys")}},
                  {"Improvements", improvements_},
                  {"Co-op",
                   {idx("net"), idx("net_join"), idx("net_port"), idx("net_name"), idx("net_key"), idx("coop_gate")}},

@@ -380,6 +380,8 @@ struct PlayerView {
     bool usingGameCamera = false;              // the last frame showed the game camera (see orbitCamera)
     float posPrev[3]{}, posCur[3]{};          // player position of the last two ticks (game units, Y down)
     float shakePrev = 0.0f, shakeCur = 0.0f; // the camera shake's height at the last two ticks (game units, Y up)
+    bool invertCamera = false;               // invert_camera=: up looks down (the mouse and the right stick)
+    void look(float dx, float dy) { orbit(dx, invertCamera ? -dy : dy); } // the player's own turn of the orbit
     void orbitBehind();
     // the player is locked on a target (+0x174 = the target actor, set by FUN_005780e0, cleared by FUN_00578500)
     // scripted runs: the town walkers (Maybe_TownWalkerUpdate 0x441950) in pool 0x20, their positions / state

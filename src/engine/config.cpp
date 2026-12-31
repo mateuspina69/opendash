@@ -133,6 +133,7 @@ Config configFromValues(const std::map<std::string, std::string>& values) {
         if (key == "water") cfg.water = trim(value);
         if (key == "weather") cfg.weather = trim(value);
         if (key == "modern_controls") cfg.modernControls = trim(value) == "1";
+        if (key == "invert_camera") cfg.invertCamera = trim(value) == "1";
         if (key == "moving_fire") cfg.movingFire = trim(value) == "1";
         if (key == "shot_cancel") cfg.shotCancel = trim(value) != "0";
         if (key == "steady_lock_on") cfg.steadyLockOn = trim(value) != "0";

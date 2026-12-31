@@ -283,7 +283,7 @@ void App::handleEvents() {
         if (e.type == SDL_EVENT_MOUSE_MOTION && SDL_GetWindowRelativeMouseMode(window)) {
             if (playerView.play) {
                 // modern: the mouse orbits OpenDash's camera; classic: the game camera has no free look
-                if (playerView.modern) playerView.orbit(e.motion.xrel * 0.004f, e.motion.yrel * 0.004f);
+                if (playerView.modern) playerView.look(e.motion.xrel * 0.004f, e.motion.yrel * 0.004f);
             } else {
                 cam.yaw += e.motion.xrel * 0.004f;
                 cam.pitch = std::clamp(cam.pitch - e.motion.yrel * 0.004f, -1.5f, 1.5f);

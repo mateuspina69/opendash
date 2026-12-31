@@ -57,6 +57,9 @@ int main() {
     CHECK(od::loadConfig().volume == 0.25f && od::loadConfig().mute);
     std::ofstream(root / "opendash.ini") << "volume=loud\n";
     CHECK(od::loadConfig().volume == 0.8f);
+    CHECK(!plain.invertCamera); // the options' View row with the modern controls: not reversed unless chosen
+    std::ofstream(root / "opendash.ini") << "invert_camera=1\n";
+    CHECK(od::loadConfig().invertCamera);
     fs::current_path(previous);
     fs::remove_all(root);
     return testResult("test_config");

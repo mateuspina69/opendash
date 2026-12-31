@@ -600,12 +600,22 @@ void textBox(size_t c, int x, int y, int w, uint16_t clut) {
     labelNext(kLblNone2);
     otTile(c, x + 1, y + 1, w - 2, 0xe, menuClutColour(clut, kBoxColour), 0);
 }
+// the view row's choice, 0 reversed / 1 normal. OpenDash's camera has its own, normal by default (the original starts
+// reversed, for its look stick): the save's stays the original controls'
+uint8_t viewOption() {
+    const int own = gHost.ownView ? gHost.ownView() : -1;
+    return own < 0 ? gameOptions().lookDirection : uint8_t(own);
+}
+void setViewOption(uint8_t v) {
+    if (!gHost.ownView || gHost.ownView() < 0) gameOptions().lookDirection = v;
+    else if (gHost.setOwnView && v != viewOption()) gHost.setOwnView(v);
+}
 // exe 0x5eeda0: the page's inline values -- the corner pieces, the values frame, the underlines of the rows with a
 // value, the value sprites (the chosen value clut 0x7f50, the others 0x7f51; the labels 0x7f90), the volume bars
 void optionsValuesDraw(const StatusScreen& s) {
     if (!drawing()) return;
     GameOptions& o = gameOptions();
-    const uint8_t cur[7] = {o.controllerLayout, o.lookDirection, o.autoLockBuster, o.autoLockSpecial,
+    const uint8_t cur[7] = {o.controllerLayout, viewOption(), o.autoLockBuster, o.autoLockSpecial,
                             o.vibrationOff, uint8_t(1 - o.ruby), o.mono};
     size_t c = otOpen(kOtFrames);
     otDrawMode(c, kOptMode);
@@ -1168,6 +1178,7 @@ void optionsDefaults(StatusScreen& s) {
         o.controllerLayout = 0;
         o.controlOption = 0;
         o.lookDirection = 0;
+        if (gHost.ownView && gHost.ownView() >= 0) setViewOption(1);
         o.autoLockBuster = 0;
         o.autoLockSpecial = 0;
         o.vibrationOff = 0;
@@ -2092,7 +2103,12 @@ void optionsPage(StatusScreen& s) {
     case OptionsState::Rows: optionsRows(s); break;
     case OptionsState::Leave: optionsLeave(s); break;
     case OptionsState::Keys: keyConfigState(s); break;
-    case OptionsState::Camera: optionChoice(s, o.lookDirection, false, false, gVal[kValueCamera], stateAddress(TableId::StatusOptionsCameraChoice)); break;
+    case OptionsState::Camera: {
+        uint8_t view = viewOption();
+        optionChoice(s, view, false, false, gVal[kValueCamera], stateAddress(TableId::StatusOptionsCameraChoice));
+        setViewOption(view);
+        break;
+    }
     case OptionsState::LockOn: optionsLockOn(s); break;
     case OptionsState::Vibration:
         optionChoice(s, o.vibrationOff, false, true, gVal[kValueVibration], stateAddress(TableId::StatusOptionsVibrationChoice));

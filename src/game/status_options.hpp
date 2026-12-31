@@ -36,6 +36,10 @@ struct OptionsHost {
     std::function<int()> voiceLanguageCount;
     // what a text language is (UTF-8, in OpenDash's own texts' language; nullptr = none): shown under the row
     std::function<const char*(int)> languageDescription;
+    // the view row's choice (0 reversed, 1 normal) while OpenDash's camera is in use (the modern controls), -1 with the
+    // original's: then the row is the save's GameOptions::lookDirection; a change: apply + persist
+    std::function<int()> ownView;
+    std::function<void(int)> setOwnView;
     // OpenDash's own word `key` in the UI language (assets/ui/text/<code>.txt), nullptr = none: the language menu's
     // labels for the languages without a table here (Korean, Chinese: PC glyphs; Spanish..German: Latin)
     std::function<const char*(const char*)> uiWord;

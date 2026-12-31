@@ -59,6 +59,7 @@ every screen is known to work with the patch.
 
 | Key | Values | Default |
 | --- | --- | --- |
+| `invert_camera` | with `modern_controls=1`, `1`: moving the mouse or the right stick up looks down (View in the game's options); the original's controls keep their choice in the save | `0` |
 | `button_style` | the gamepad prompts: `playstation`, `xbox`, `steamdeck`, `switch` | `playstation` |
 | `text_size` | the text windows and menus: `grande` (large), `medio` (medium), `pequeno` (small) | `medio` |
 
