@@ -81,6 +81,7 @@ void App::parseArgs(int argc, char** argv) {
         if (std::string(argv[i]) == "--motion-selftest") motionSelfTest = true;
         else if (std::string(argv[i]) == "--resize-test") resizeTest = true;
         else if (std::string(argv[i]) == "--skip-title") skipTitle = true;
+        else if (std::string(argv[i]) == "--setup") setupArg = true; // the setup screen (app/setup_screen) before the game
     for (int i = 1; i + 1 < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--stage") {
@@ -310,7 +311,6 @@ void App::parseArgs(int argc, char** argv) {
         else if (a == "--model-cull") g_modelsBothSides = std::stoi(argv[++i]) == 0;
         else if (a == "--cullsign") cullSign = std::stof(argv[++i]); // debug: -1 shows back faces
         else if (a == "--visible") visibleArg = true;
-        else if (a == "--setup") setupArg = true; // the setup screen (app/setup_screen) before the game
         else if (a == "--window-pos" && i + 2 < argc) {
             const int x = std::stoi(argv[++i]), y = std::stoi(argv[++i]);
             windowPosArg = std::pair{x, y};
