@@ -57,6 +57,8 @@ struct EventState {
     ShortVec3* turnedRotation = nullptr;          // the turned speaker's rotation (y: its yaw; null: none)
     int16_t restoreYaw = 0;        // the turned speaker's yaw before the talk
     int16_t faceYaw = 0;           // the yaw it turns to (toward the player)
+    bool playerDrawnAtOpen = false; // not in the exe's block: the player was drawn when the talk opened (game/event
+                                    // talkEvent's deviation)
 
     EventMode eventMode() const { return EventMode(mode); }
     // the mode m at state s (the exe's word store at +2)

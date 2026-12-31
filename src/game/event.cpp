@@ -68,6 +68,7 @@ void talkEvent(EventState& ev) {
         [[fallthrough]];
     case TalkEventState::Open: {
         const bool keepTarget = p.carryFlags != 0;
+        ev.playerDrawnAtOpen = (p.flags & kActorDrawn) != 0;
         p.moveToSub(PlayerSub::Talk, TalkingStep::Enter);
         if (!keepTarget) p.interactionTarget.clear();
         openEventWindow(ev);
@@ -108,6 +109,10 @@ void talkEvent(EventState& ev) {
         if (windowStatus(uint8_t(ev.window)) != 0) return;
         if ((ev.flags & kEventKeepsInput) == 0) p.inputMode = 0;
         if (ev.flags & kEventInvulnerable) p.invulnerable = 0;
+        // Deviation: a talk whose text hid the player (fb 2c 00) and never showed him again (fb 2c 01) shows him, unless
+        // a script runs. The exe leaves him hidden: in the tutorial room (ST4A), Roll's message 16 hides him and jumps
+        // to message 32, which ends without fb 2c 01, so Mega Man walked on invisible after the first talk with her
+        if (ev.playerDrawnAtOpen && !(p.flags & kActorDrawn) && !scriptState().inUse()) p.setDrawn(true);
         ev.active = 0;
         return;
     }
